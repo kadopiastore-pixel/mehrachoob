@@ -1,0 +1,97 @@
+/*
+ * Line icons (Lucide, ISC licence: ../icons/LICENSE), stroke 1.5.
+ * Replaces Flatsome's icon-font glyphs with thin line icons. The mask sits on
+ * ::before only, so ::after keeps Flatsome's cart counter (data-icon-label).
+ */
+i.icon-search,
+i.icon-user,
+i.icon-shopping-bag,
+i.icon-shopping-basket,
+i.icon-shopping-cart,
+i.icon-menu,
+i.icon-heart,
+i.icon-heart-o,
+i.icon-phone,
+i.icon-envelop,
+i.icon-angle-down,
+i.icon-angle-left,
+i.icon-angle-right {
+	--mw-icon-size: 1.2em;
+	font-style: normal;
+}
+
+i.icon-search::before,
+i.icon-user::before,
+i.icon-shopping-bag::before,
+i.icon-shopping-basket::before,
+i.icon-shopping-cart::before,
+i.icon-menu::before,
+i.icon-heart::before,
+i.icon-heart-o::before,
+i.icon-phone::before,
+i.icon-envelop::before,
+i.icon-angle-down::before,
+i.icon-angle-left::before,
+i.icon-angle-right::before {
+	content: "" !important;
+	display: inline-block;
+	width: var(--mw-icon-size);
+	height: var(--mw-icon-size);
+	vertical-align: middle;
+	background-color: currentColor;
+	-webkit-mask: var(--mw-icon) center / contain no-repeat;
+	mask: var(--mw-icon) center / contain no-repeat;
+}
+
+i.icon-search { --mw-icon: url("../icons/search.svg"); }
+i.icon-user { --mw-icon: url("../icons/user.svg"); }
+i.icon-shopping-bag,
+i.icon-shopping-basket,
+i.icon-shopping-cart { --mw-icon: url("../icons/shopping-bag.svg"); }
+i.icon-menu { --mw-icon: url("../icons/menu.svg"); }
+i.icon-heart,
+i.icon-heart-o { --mw-icon: url("../icons/heart.svg"); }
+i.icon-phone { --mw-icon: url("../icons/phone.svg"); }
+i.icon-envelop { --mw-icon: url("../icons/mail.svg"); }
+i.icon-angle-down { --mw-icon: url("../icons/chevron-down.svg"); --mw-icon-size: 0.85em; }
+i.icon-angle-left { --mw-icon: url("../icons/chevron-left.svg"); }
+i.icon-angle-right { --mw-icon: url("../icons/chevron-right.svg"); }
+
+/* Header icons: about 22px and thin, like the reference. */
+.header-wrapper .header-nav i.icon-search,
+.header-wrapper .header-nav i.icon-user,
+.header-wrapper .header-nav i.icon-menu,
+.header-wrapper i.icon-shopping-bag,
+.header-wrapper i.icon-shopping-basket,
+.header-wrapper i.icon-shopping-cart {
+	--mw-icon-size: 22px;
+	font-size: 22px;
+	line-height: 1;
+}
+
+/* Cart counter: small dark round badge over the bag. */
+.header-wrapper i[class*="icon-shopping-"][data-icon-label]::after {
+	background: var(--mw-ink, #1e0d05);
+	color: #fff;
+	font-family: var(--mw-font, sans-serif);
+	font-size: 10px;
+	font-weight: 500;
+	min-width: 17px;
+	height: 17px;
+	line-height: 17px;
+	box-shadow: none;
+}
+.transparent .header-wrapper i[class*="icon-shopping-"][data-icon-label]::after {
+	background: #fff;
+	color: var(--mw-ink, #1e0d05);
+}
+
+/* Inline line icon for page content (benefits, guarantees): <span class="mw-icon" style="--mw-icon:url(...)"></span>. */
+.mw-icon {
+	display: inline-block;
+	width: 40px;
+	height: 40px;
+	background-color: currentColor;
+	-webkit-mask: var(--mw-icon) center / contain no-repeat;
+	mask: var(--mw-icon) center / contain no-repeat;
+}

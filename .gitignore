@@ -1,0 +1,41 @@
+# Secrets & local env
+.env
+*.local.php
+
+# Licensed / third-party code we never commit
+private/
+*.zip
+
+# Composer / Node
+vendor/
+node_modules/
+wp-content/plugins/woodshop-core/vendor/
+
+# Build & test output
+/test-results/
+/playwright-report/
+.phpunit.result.cache
+*.log
+
+# Local DB dumps
+*.sql
+*.sql.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Office lock files
+~$*
+
+# Portable local stack (PHP, MariaDB, WP-CLI, Composer) and local WordPress
+tools/
+.local/
+
+# Image/intake agent working files (photos, outputs)
+agent/runs/
+agent/products/
+agent/data/

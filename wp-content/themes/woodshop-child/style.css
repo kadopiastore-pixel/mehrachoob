@@ -1,0 +1,559 @@
+/*
+Theme Name:  Mehra Wood (Flatsome child)
+Theme URI:   https://mehrachoob.com
+Description: Child theme for Mehra Wood. Visual changes only — business logic lives in the woodshop-core plugin (PRD §2.4).
+Template:    flatsome
+Version:     0.5.0
+Text Domain: woodshop-child
+*/
+
+/*
+ * Design direction: docs/DESIGN.md (gallery-like, lots of white space, square corners).
+ * Colours: docs/brand/colour-scales.json. Font: Estedad (assets/css/fonts.css). FR-1.1.
+ */
+:root {
+	--mw-ink: #1e0d05;          /* primary.1000 — text and main buttons */
+	--mw-ink-soft: #3e2212;     /* primary.900 */
+	--mw-wood: #5c3a28;         /* primary.700 */
+	--mw-paper: #ffffff;
+	--mw-paper-alt: #fbf5f3;    /* primary.100 — alternate sections */
+	--mw-paper-alt-2: #f6f7f6;  /* gray.100 */
+	--mw-line: #e4e5e2;         /* gray.300 */
+	--mw-muted: #73766e;        /* gray.800 */
+	--mw-accent: #354a3e;       /* secondary.700 — top bar, badges */
+	--mw-sale: #a84b24;         /* terracotta.700 */
+	--mw-font: "Estedad", Tahoma, sans-serif;
+	--mw-section: 112px;
+	--mw-section-mobile: 56px;
+	--fs-color-primary: #1e0d05;
+	--fs-color-secondary: #354a3e;
+	--fs-color-alert: #a84b24;
+	--primary-color: #1e0d05;
+}
+
+/* ---------- Typography ---------- */
+html,
+body,
+button,
+input,
+select,
+textarea,
+.nav > li > a,
+.nav-dropdown,
+.button,
+h1, h2, h3, h4, h5, h6,
+.heading-font,
+.alt-font,
+.off-canvas-center .nav-vertical li > a {
+	font-family: var(--mw-font) !important;
+	letter-spacing: 0;
+}
+
+body {
+	color: var(--mw-ink);
+	font-size: 16px;
+	line-height: 1.85;
+	font-feature-settings: "ss01";
+}
+
+h1, h2, h3, h4, h5, h6,
+.heading-font {
+	color: var(--mw-ink);
+	font-weight: 500;
+	line-height: 1.5;
+}
+
+h1 { font-size: 2.4rem; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.4rem; }
+
+.is-uppercase,
+.uppercase,
+span.widget-title,
+.nav > li > a {
+	text-transform: none !important;
+	letter-spacing: 0 !important;
+}
+
+a { color: var(--mw-ink); }
+a:hover { color: var(--mw-wood); }
+
+.mw-muted,
+.mw-muted p { color: var(--mw-muted); }
+
+/* ---------- Buttons: square, quiet ---------- */
+.button,
+button,
+input[type="submit"],
+input[type="button"],
+.button.primary,
+.checkout-button,
+.single_add_to_cart_button {
+	border-radius: 0 !important;
+	font-weight: 500;
+	text-transform: none !important;
+	letter-spacing: 0 !important;
+	box-shadow: none !important;
+}
+
+.button.primary,
+.button.primary:not(.is-outline),
+.single_add_to_cart_button,
+.checkout-button {
+	background-color: var(--mw-ink) !important;
+	border-color: var(--mw-ink) !important;
+	color: #fff !important;
+}
+
+.button.primary:hover,
+.single_add_to_cart_button:hover,
+.checkout-button:hover {
+	background-color: var(--mw-wood) !important;
+	border-color: var(--mw-wood) !important;
+}
+
+.button.white.is-outline,
+.button.is-outline.white {
+	border-color: #fff;
+	color: #fff;
+}
+
+.button.mw-light {
+	background: #fff !important;
+	color: var(--mw-ink) !important;
+	border: 0;
+}
+
+.button.mw-light:hover {
+	background: var(--mw-paper-alt) !important;
+}
+
+/* ---------- Header ----------
+ * Owner, 1405/08/28: Walnut's design system (walnutaddicted.com), RTL.
+ * One 76px row on a sand background: text logo on the right, the menu in the
+ * middle, search/account/cart icons on the left. Dropdowns use the header
+ * colour. Settings: bin/design-setup.php step 8.
+ */
+:root {
+	--mw-header: #efe2db;        /* primary.300 — header and dropdowns */
+	--mw-header-ink: #5c3a28;    /* primary.700 — menu text */
+	--mw-header-line: rgba(92, 58, 40, 0.28);
+	--mw-header-hover: rgba(53, 74, 62, 0.1); /* secondary.700 at 10% */
+}
+
+.header-top {
+	background-color: var(--mw-wood) !important;
+	min-height: 32px;
+	font-size: 12.5px;
+}
+.header-top .nav > li > a,
+.header-top,
+.header-top a { color: #fbf5f3; }
+
+.header-main,
+.header-wrapper.stuck .header-main { background-color: var(--mw-header) !important; }
+.header-main { border-bottom: 1px solid var(--mw-header-line); }
+
+/* Menu centred between the logo and the icons. */
+.header-main .flex-left { justify-content: center; }
+.header-main .header-nav-main.nav-left { justify-content: center; flex-wrap: nowrap; }
+.header-main .header-nav-main > li { margin: 0 14px; }
+.header-main .header-nav-main > li > a {
+	font-size: 14px;
+	font-weight: 400;
+	color: var(--mw-header-ink);
+	white-space: nowrap;
+	padding-top: 0;
+	padding-bottom: 0;
+	line-height: 76px;
+}
+.header-main .header-nav-main > li > a:hover,
+.header-main .header-nav-main > li.active > a,
+.header-main .header-nav-main > li.current-dropdown > a { color: var(--mw-accent); }
+.header-main .header-nav-main > li > a .icon-angle-down { opacity: 0.6; }
+
+/* Icons: small and plain, like Walnut. */
+.header-main .flex-right .nav > li { margin: 0 6px; }
+.header-main .flex-right .nav > li > a { color: var(--mw-header-ink); }
+.header-main .flex-right .nav > li > a i { font-size: 18px; }
+
+.nav-dropdown {
+	border-radius: 0;
+	border: 1px solid var(--mw-line);
+	box-shadow: 0 12px 30px rgba(30, 13, 5, 0.08);
+}
+
+/*
+ * Mega menu (Walnut): one row of items, each a 32px rounded thumbnail and a
+ * one-line label on a thin underline, on the header colour. The row scrolls
+ * sideways with arrow buttons (assets/js/mega-menu.js). Other dropdowns stay a
+ * plain narrow list.
+ */
+.header-nav > li.menu-item-design-full-width > .nav-dropdown {
+	padding: 32px 0;
+	border: 0;
+	border-bottom: 1px solid var(--mw-header-line);
+	box-shadow: 0 16px 24px rgba(30, 13, 5, 0.05);
+	background: var(--mw-header);
+}
+
+/* Specific enough to beat Flatsome's own `.nav-dropdown ul` margin/padding reset. */
+.header-nav .nav-dropdown ul.mw-mm-track {
+	display: flex;
+	gap: 32px;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1320px;
+	margin: 0 auto;
+	padding: 0 56px;
+	scroll-padding-inline: 56px;
+	overflow-x: auto;
+	scroll-behavior: smooth;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	list-style: none;
+}
+.nav-dropdown .mw-mm-track::-webkit-scrollbar { display: none; }
+
+.header-nav .mw-mm-track > li {
+	flex: 0 0 236px;
+	margin: 0;
+	scroll-snap-align: start;
+	border: 0;
+}
+
+.header-nav .mw-mm-track > li > a {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	height: 46px;
+	padding: 0 10px;
+	border-bottom: 1px solid var(--mw-header-line);
+	color: var(--mw-header-ink);
+	font-size: 14.5px;
+	font-weight: 500;
+	line-height: 1;
+	white-space: nowrap;
+	transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.header-nav .mw-mm-track > li > a:hover,
+.header-nav .mw-mm-track > li.current-menu-item > a {
+	background: var(--mw-header-hover);
+	border-bottom-color: var(--mw-accent);
+	color: var(--mw-ink);
+}
+.mw-mm-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+.mw-mm-thumb {
+	flex: 0 0 32px;
+	width: 32px;
+	height: 32px;
+	overflow: hidden;
+	border-radius: 4px;
+	background: var(--mw-paper-alt);
+}
+.mw-mm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Scroll arrows (added by mega-menu.js only when the row overflows). */
+.mw-mm-wrap { position: relative; }
+.mw-mm-arrow {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 32px;
+	height: 32px;
+	margin: 0;
+	padding: 0;
+	min-height: 0;
+	border: 0 !important;
+	border-radius: 50% !important;
+	background: var(--mw-header-ink);
+	color: #fff;
+	line-height: 1;
+	cursor: pointer;
+	z-index: 2;
+}
+.mw-mm-arrow[hidden] { display: none; }
+.mw-mm-arrow::before {
+	content: "";
+	display: block;
+	width: 16px;
+	height: 16px;
+	margin: auto;
+	background: currentColor;
+	-webkit-mask: url("assets/icons/chevron-left.svg") center / contain no-repeat;
+	mask: url("assets/icons/chevron-left.svg") center / contain no-repeat;
+}
+/* RTL: "next" is to the left. */
+.mw-mm-next { left: max(12px, calc(50% - 650px)); }
+.mw-mm-prev { right: max(12px, calc(50% - 650px)); }
+.mw-mm-prev::before { transform: scaleX(-1); }
+
+/* Plain dropdowns: narrow list, header colour. */
+.header-nav > li.menu-item-design-default > .nav-dropdown {
+	min-width: 220px;
+	padding: 10px 0;
+	background: var(--mw-header);
+	border-color: var(--mw-header-line);
+}
+.header-nav > li.menu-item-design-default > .nav-dropdown li > a {
+	padding: 7px 20px;
+	font-size: 14px;
+	color: var(--mw-header-ink);
+	border: 0;
+	white-space: nowrap;
+}
+.header-nav > li.menu-item-design-default > .nav-dropdown li > a:hover { background: var(--mw-header-hover); }
+
+/* Mobile off-canvas menu: small thumbnails next to sub-categories. */
+.off-canvas .nav-vertical .mw-mm-thumb { flex-basis: 32px; width: 32px; height: 32px; margin-inline-end: 10px; display: inline-block; vertical-align: middle; }
+.off-canvas .nav-vertical .sub-menu li > a { display: flex; align-items: center; }
+
+@media (max-width: 1200px) {
+	.header-main .header-nav-main > li { margin: 0 9px; }
+	.header-main .header-nav-main > li > a { font-size: 13.5px; }
+}
+
+.cart-icon strong,
+.header-cart-icon .cart-icon strong {
+	border-radius: 0;
+	border-color: var(--mw-ink);
+	color: var(--mw-ink);
+}
+
+.cart-icon strong:after { border-color: var(--mw-ink); }
+
+/* ---------- Sections ---------- */
+.mw-section { padding-top: var(--mw-section) !important; padding-bottom: var(--mw-section) !important; }
+.mw-alt { background: var(--mw-paper-alt); }
+.mw-alt-2 { background: var(--mw-paper-alt-2); }
+
+.mw-eyebrow {
+	display: block;
+	font-size: 13px;
+	color: var(--mw-muted);
+	margin-bottom: 8px;
+}
+
+.mw-title {
+	font-size: 2rem;
+	font-weight: 500;
+	margin-bottom: 0.4em;
+}
+
+.mw-lead {
+	font-size: 1.1rem;
+	color: var(--mw-muted);
+	max-width: 640px;
+	margin-inline: auto;
+}
+
+/* Hero */
+.mw-hero .banner-layers h1,
+.mw-hero .banner-layers h2,
+.mw-hero h1,
+.mw-hero h2 {
+	font-size: 3rem;
+	font-weight: 500;
+	color: #fff;
+	line-height: 1.35;
+}
+
+.mw-hero p { color: rgba(255, 255, 255, 0.85); font-size: 1.15rem; }
+
+/* Hero: (almost) full viewport, slow Ken Burns motion, dark gradient overlay. */
+/*
+ * Hero (reference: tikamoon.co.uk): full screen under the transparent header.
+ * Flatsome sizes banners with padding-top (inline #id rule), so override that.
+ */
+.mw-hero.banner { padding-top: max(520px, calc(100vh - 108px)) !important; } /* 108px = top bar + header row. */
+.admin-bar .mw-hero.banner { padding-top: max(520px, calc(100vh - 140px)) !important; }
+.mw-hero .banner-bg { overflow: hidden; }
+.mw-hero .banner-bg img { animation: mw-kenburns 18s ease-in-out infinite alternate; transform-origin: 40% 50%; will-change: transform; }
+/* Top: black 52% → 0 at 40% (keeps the transparent header readable); bottom: soft shade for the text. */
+.mw-hero .overlay {
+	background:
+		linear-gradient(to bottom, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0.48) 7%, rgba(0, 0, 0, 0.22) 22%, rgba(0, 0, 0, 0) 40%),
+		linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 38%) !important;
+}
+.mw-hero .text-box h1,
+.mw-hero .text-box h2 { font-size: 2.6rem; margin-bottom: 18px; }
+.mw-hero-kicker { color: rgba(255, 255, 255, 0.85) !important; font-size: 1rem !important; margin-bottom: 6px; }
+.mw-hero-slider .flickity-page-dots { bottom: 22px; }
+.mw-hero-slider .flickity-page-dots .dot { background: #fff; opacity: 0.5; border: 0; }
+.mw-hero-slider .flickity-page-dots .dot.is-selected { opacity: 1; }
+
+/* Transparent header on the homepage: white text and icons over the hero. */
+.transparent .header-main .nav > li > a,
+.transparent #logo a,
+.transparent .header-bottom .nav > li > a { color: #fff; }
+.transparent .header-bottom { border-color: rgba(255, 255, 255, 0.25); background: transparent !important; }
+.transparent .header-main .searchform .search-field { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.35); color: #fff; }
+.transparent .header-main .searchform .search-field::placeholder { color: rgba(255, 255, 255, 0.8); }
+.transparent .header-main .icon-search,
+.transparent .cart-icon strong { color: #fff; border-color: #fff; }
+
+@keyframes mw-kenburns {
+	from { transform: scale(1) translate3d(0, 0, 0); }
+	to { transform: scale(1.12) translate3d(-2%, -1%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mw-hero .banner-bg img { animation: none; }
+}
+
+/* Wholesale section on dark background */
+.mw-wholesale .mw-title,
+.mw-wholesale p,
+.mw-wholesale li { color: #fff; }
+.mw-wholesale .mw-eyebrow { color: rgba(255, 255, 255, 0.65); }
+.mw-checks { list-style: none; margin: 18px 0 26px; padding: 0; }
+.mw-checks li { margin: 0 0 8px; padding-inline-start: 26px; position: relative; }
+.mw-checks li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.55em; width: 14px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
+
+/* Category cards: image + name under it, no frame */
+.mw-cat .box-image { overflow: hidden; }
+.mw-cat .box-image img { transition: transform 0.6s ease; }
+.mw-cat:hover .box-image img { transform: scale(1.04); }
+.mw-cat .box-text { padding: 14px 0 0 !important; text-align: center; }
+.mw-cat .box-text h4,
+.mw-cat .box-text p { font-size: 1.05rem; font-weight: 500; margin: 0; }
+.mw-cat .box-text .mw-soon { font-size: 12px; color: var(--mw-muted); font-weight: 400; }
+
+.mw-cat .img { overflow: hidden; margin-bottom: 0; }
+.mw-cat .img img { transition: transform 0.6s ease; }
+.mw-cat:hover .img img { transform: scale(1.04); }
+.mw-cat-name { text-align: center; margin: 14px 0 28px; font-size: 1.05rem; font-weight: 500; line-height: 1.6; }
+.mw-cat-name a { color: var(--mw-ink); }
+.mw-cat-name .mw-soon { display: block; font-size: 12px; font-weight: 400; color: var(--mw-muted); }
+
+/* Banners with text */
+.mw-band h2,
+.mw-band p,
+.mw-banner-title,
+.mw-banner-sub { color: #fff; }
+.mw-band h2 { font-size: 2.2rem; font-weight: 500; }
+.mw-banner-title { font-size: 1.5rem; font-weight: 500; margin-bottom: 2px; }
+.mw-banner-sub { margin: 0; opacity: 0.85; }
+
+/* "Right now" cards: caption under the image */
+.mw-now .banner { margin-bottom: 0; }
+.mw-now-title { font-size: 1.2rem; font-weight: 500; margin: 16px 0 2px; text-align: center; }
+.mw-now-title a { color: var(--mw-ink); }
+.mw-now-sub { text-align: center; color: var(--mw-muted); font-size: 0.92rem; margin: 0 0 24px; }
+
+/* Text logo (until the real logo file is uploaded) */
+#logo a:not(:has(img)) {
+	font-family: var(--mw-font);
+	font-size: 28px;
+	font-weight: 600;
+	color: var(--mw-ink);
+	letter-spacing: 0;
+	white-space: nowrap;
+}
+
+/* Benefits */
+.mw-benefit { text-align: center; padding: 8px 12px; }
+.mw-benefit svg { color: var(--mw-ink); margin-bottom: 12px; }
+.mw-benefit h4 { font-size: 1rem; font-weight: 500; margin-bottom: 4px; }
+.mw-benefit p { font-size: 0.9rem; color: var(--mw-muted); margin: 0; }
+
+/* Footer block */
+.mw-footer h3 { font-size: 1rem; font-weight: 500; margin-bottom: 14px; }
+.mw-footer p { font-size: 0.92rem; }
+.mw-links { list-style: none; margin: 0; padding: 0; }
+.mw-links li { margin: 0 0 8px; }
+.mw-links a { color: var(--mw-ink-soft); font-size: 0.92rem; }
+.mw-links a:hover { color: var(--mw-wood); }
+.mw-enamad { width: 110px; height: 120px; border: 1px dashed var(--mw-line); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--mw-muted); text-align: center; }
+
+/* Benefits strip */
+.mw-benefits .icon-box h4 { font-size: 1rem; font-weight: 500; margin-bottom: 2px; }
+.mw-benefits .icon-box p { font-size: 0.9rem; color: var(--mw-muted); margin: 0; }
+.mw-benefits .icon-box .icon-inner svg { width: 40px; height: 40px; stroke: var(--mw-ink); }
+
+/* Popular searches */
+.mw-tags { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0; padding: 0; list-style: none; }
+.mw-tags li { margin: 0; }
+.mw-tags a {
+	display: inline-block;
+	padding: 8px 18px;
+	border: 1px solid var(--mw-line);
+	font-size: 14px;
+	color: var(--mw-ink);
+	transition: border-color 0.2s, background 0.2s;
+}
+.mw-tags a:hover { border-color: var(--mw-ink); background: var(--mw-paper-alt); }
+
+/* ---------- Product card (DESIGN §5) ---------- */
+.product-small .box-image { background: var(--mw-paper-alt-2); }
+.product-small .box-text { padding-top: 14px; text-align: right; }
+.product-small .product-title,
+.product-small .name.product-title a {
+	font-size: 15px;
+	font-weight: 400;
+	color: var(--mw-ink);
+	line-height: 1.7;
+}
+.product-small .price,
+.product-small .price .amount { color: var(--mw-ink); font-weight: 500; font-size: 15px; }
+.product-small .price del .amount { color: var(--mw-muted); font-weight: 400; }
+.product-small .price ins .amount { color: var(--mw-sale); }
+.product-small .category { display: none; }
+
+.badge-container .badge-inner,
+.badge .badge-inner {
+	border-radius: 0 !important;
+	font-weight: 500;
+	font-size: 12px;
+}
+.badge-inner.on-sale { background-color: var(--mw-sale) !important; }
+.badge-inner.new-bubble { background-color: var(--mw-accent) !important; }
+
+/* ---------- Footer ---------- */
+.footer-wrapper .footer-1,
+.footer-wrapper .footer-2 { background: var(--mw-paper-alt); color: var(--mw-ink); }
+.footer-wrapper .widget-title,
+.footer-wrapper h3 { font-size: 1rem; font-weight: 500; color: var(--mw-ink); }
+.footer-wrapper a { color: var(--mw-ink-soft); }
+.absolute-footer { background: var(--mw-ink) !important; color: rgba(255, 255, 255, 0.7); font-size: 13px; }
+.absolute-footer a { color: #fff; }
+
+/* ---------- Forms ---------- */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="search"],
+input[type="password"],
+input[type="number"],
+select,
+textarea {
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	border-color: var(--mw-line);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 849px) {
+	.mw-section { padding-top: var(--mw-section-mobile) !important; padding-bottom: var(--mw-section-mobile) !important; }
+	.mw-title { font-size: 1.5rem; }
+	.mw-hero .banner-layers h1,
+	.mw-hero .banner-layers h2,
+	.mw-hero h1,
+	.mw-hero h2 { font-size: 1.9rem; }
+	.mw-hero.banner { padding-top: max(480px, calc(100svh - 64px)) !important; }
+	.mw-hero .text-box h1,
+	.mw-hero .text-box h2 { font-size: 1.8rem; }
+	h1 { font-size: 1.8rem; }
+	h2 { font-size: 1.5rem; }
+}
+
+/* ---------- Flatsome Plus account dashboard ----------
+ * The panel ships its own fonts (Yekan Bakh, Pelak...). Use the brand font;
+ * icon fonts (<i>, *icon*, fa-*) keep theirs. Colours are set in
+ * فلت‌سام پلاس → سیستم پنل کاربری (brand ink / rust / green).
+ */
+body.flatsomeplus-myaccount .plus_myaccount_loaded,
+body.flatsomeplus-myaccount .plus_myaccount_loaded *:not(i):not([class*="icon"]):not([class*="fa-"]) {
+	font-family: Estedad, Tahoma, sans-serif !important;
+}

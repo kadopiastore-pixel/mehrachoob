@@ -1,0 +1,13 @@
+/*
+ * Estedad v8.5 (variable, weights 100–900), self-hosted. FR-1.1.
+ * License: SIL Open Font License 1.1 — see ../fonts/OFL.txt.
+ * Source: https://github.com/aminabedi68/Estedad
+ */
+@font-face {
+	font-family: "Estedad";
+	src: url("../fonts/Estedad-VF.woff2") format("woff2-variations"),
+		url("../fonts/Estedad-VF.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}

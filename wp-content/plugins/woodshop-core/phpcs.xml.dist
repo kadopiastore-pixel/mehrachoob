@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<ruleset name="woodshop-core">
+    <description>WordPress Coding Standards, adapted for a PSR-4 plugin (PRD §7 Code quality).</description>
+
+    <file>src</file>
+    <file>woodshop-core.php</file>
+    <file>uninstall.php</file>
+    <arg name="extensions" value="php"/>
+    <arg value="s"/>
+
+    <config name="minimum_wp_version" value="6.8"/>
+    <config name="testVersion" value="8.2-"/>
+
+    <rule ref="WordPress">
+        <!-- PSR-4 autoloading: class files are named after the class (Plugin.php), not class-plugin.php. -->
+        <exclude name="WordPress.Files.FileName"/>
+        <!-- Typed signatures carry the type info; doc comments only where they add meaning. -->
+        <exclude name="Squiz.Commenting.FunctionComment.Missing"/>
+        <exclude name="Squiz.Commenting.FunctionComment.MissingParamComment"/>
+        <exclude name="Squiz.Commenting.ClassComment.Missing"/>
+        <exclude name="Squiz.Commenting.VariableComment.Missing"/>
+        <exclude name="Generic.Commenting.DocComment.MissingShort"/>
+    </rule>
+
+    <!-- WooCommerce order capabilities. -->
+    <rule ref="WordPress.WP.Capabilities">
+        <properties>
+            <property name="custom_capabilities" type="array">
+                <element value="edit_shop_orders"/>
+            </property>
+        </properties>
+    </rule>
+
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="woodshop-core"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>

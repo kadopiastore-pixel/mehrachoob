@@ -1,0 +1,31 @@
+{
+    "name": "mehrawood/woodshop-core",
+    "description": "Custom business logic for mehrachoob.com (WooCommerce).",
+    "type": "wordpress-plugin",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2"
+    },
+    "require-dev": {
+        "wp-coding-standards/wpcs": "^3.1",
+        "phpstan/phpstan": "^1.12",
+        "szepeviktor/phpstan-wordpress": "^1.3",
+        "php-stubs/woocommerce-stubs": "^9.0",
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": { "Woodshop\\Core\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Woodshop\\Core\\Tests\\": "tests/" }
+    },
+    "scripts": {
+        "lint": "phpcs",
+        "fix": "phpcbf",
+        "stan": "phpstan analyse --memory-limit=1G",
+        "test": "phpunit"
+    },
+    "config": {
+        "allow-plugins": { "dealerdirect/phpcodesniffer-composer-installer": true }
+    }
+}
