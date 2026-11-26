@@ -1,0 +1,927 @@
+<meta charset="utf-8">
+<title>برندبوک مهرآچوب</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Vazirmatn:wght@300;400;500;600&display=swap">
+<style>
+@font-face{font-family:"Estedad";src:url(data:font/woff2;base64,__ESTEDAD__) format("woff2");font-weight:100 900;font-display:swap}
+/* Layout: horizontal 16:9 deck — every slide is a fixed 1600×900 canvas scaled to the viewport width; dark stage between slides. */
+:root{
+  --walnut:#61351C; --walnut-deep:#3E2212; --night:#1E0D05;
+  --cream:#F4EFE5; --paper:#FBF8F2; --white:#FFFFFF;
+  --forest:#354A3E; --forest-deep:#283D31; --terra:#B0491F; --sage:#97AD87;
+  --ink:#343631; --muted:#6E6A62; --line:#E3D9C9; --stage:#17110D;
+  --fa:"Vazirmatn","Estedad",Tahoma,sans-serif; --fh:"Estedad","Vazirmatn",Tahoma,sans-serif; --en:"Jost","Estedad",system-ui,sans-serif;
+  --k:.6; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--stage);color:var(--ink);font-family:var(--fa);direction:rtl;margin:0}
+.deck{display:flex;flex-direction:column;align-items:center;gap:28px;padding-block:28px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.slide{width:100%;max-width:1600px;aspect-ratio:16/9;position:relative;overflow:hidden;background:var(--cream);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.cv{position:absolute;top:0;left:0;width:1600px;height:900px;transform-origin:top left;transform:scale(var(--k));direction:rtl}
+.en{font-family:var(--en);direction:ltr;unicode-bidi:isolate}
+h1,h2,h3,h4,p{margin:0}
+h2{font-family:var(--fh);font-weight:750;font-size:58px;line-height:1.3;color:var(--walnut-deep);letter-spacing:-.01em}
+h3{font-family:var(--fh);font-weight:700;font-size:26px;line-height:1.4;color:var(--walnut-deep)}
+p{font-size:20px;line-height:1.9}
+img{display:block;max-width:none}
+.ph{position:absolute;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover}
+
+/* logo masks */
+.lg{display:block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.lg-full{--m:url(assets/logo-full.png);aspect-ratio:700/935}
+.lg-mark{--m:url(assets/logo-mark.png);aspect-ratio:600/756}
+.lg-word{--m:url(assets/logo-word.png);aspect-ratio:700/259}
+.lg-fa{--m:url(assets/logo-fa.png);aspect-ratio:700/199}
+.lg-en{--m:url(assets/logo-en.png);aspect-ratio:900/39}
+.lg-eng{--m:url(assets/logo-engrave.png);aspect-ratio:760/738}
+.lockup{display:flex;align-items:center;gap:6%}
+.lockup .lg-mark{width:26%}.lockup .lg-word{width:68%}
+
+/* slide chrome */
+.eb{position:absolute;top:56px;left:80px;font-family:var(--en);direction:ltr;font-size:14px;letter-spacing:.32em;text-transform:uppercase;color:var(--walnut);display:flex;gap:18px;align-items:center}
+.eb b{font-weight:500;color:var(--terra)}
+.ft{position:absolute;bottom:40px;left:80px;right:80px;display:flex;justify-content:space-between;direction:ltr;font-family:var(--en);font-size:12px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase}
+.on-dark .eb,.on-dark .ft{color:rgba(244,239,229,.7)}
+.on-dark .eb b{color:var(--sage)}
+.ttl{position:absolute;top:110px;right:80px}
+
+/* 01 cover */
+.cover .ph{inset:0}
+.cover .ph img{object-position:50% 50%}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(250,244,234,0) 38%,rgba(250,244,234,.55) 62%,rgba(250,244,234,.8) 100%)}
+.cv-top{position:absolute;top:56px;right:80px;display:flex;align-items:center;gap:16px;color:var(--walnut-deep)}
+.cv-top .lg-mark{width:34px}
+.cv-top .en{font-size:14px;letter-spacing:.5em}
+.cv-title{position:absolute;right:90px;top:240px;text-align:right;color:var(--walnut-deep)}
+.cv-title .kicker{display:block;font-size:15px;letter-spacing:.45em;text-transform:uppercase;color:var(--walnut)}
+.cv-title h1{font-family:var(--en);font-weight:300;font-size:184px;line-height:.92;letter-spacing:-.02em;margin:22px 0 30px;text-align:right}
+.cv-title p{font-family:var(--fh);font-size:26px;font-weight:600;color:var(--walnut)}
+.cover .bt{position:absolute;bottom:56px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:flex-end;direction:ltr;color:var(--walnut-deep);font-family:var(--en)}
+.cover .bt .a{font-size:14px;letter-spacing:.42em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.cover .bt .v{display:flex;gap:28px;align-items:center;font-size:15px;letter-spacing:.3em}
+.cover .bt .v i{width:56px;height:1px;background:currentColor;opacity:.6}
+
+/* 02 contents */
+.contents{background:var(--paper)}
+.contents .side{position:absolute;top:0;bottom:0;right:0;width:420px;background:var(--walnut);color:var(--cream);padding:80px 72px;display:flex;flex-direction:column;justify-content:space-between}
+.contents .side .lg-mark{width:120px;color:var(--cream);opacity:.95}
+.contents .side h2{color:var(--cream);font-size:72px}
+.contents .side .en{font-size:14px;letter-spacing:.4em;text-transform:uppercase;opacity:.7;margin-top:6px}
+.groups{position:absolute;top:80px;bottom:96px;left:80px;right:500px;display:grid;grid-template-columns:repeat(4,1fr);gap:36px}
+.grp .arch{height:250px;border-radius:999px 999px 0 0;overflow:hidden}
+.grp .arch img{width:100%;height:100%;object-fit:cover}
+.grp .gn{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 12px;padding-bottom:12px;border-bottom:1.5px solid var(--walnut)}
+.grp .gn b{font-size:24px;font-weight:500;color:var(--walnut-deep)}
+.grp .gn span{font-family:var(--en);font-size:12px;letter-spacing:.25em;color:var(--terra);text-transform:uppercase}
+.grp a{display:flex;justify-content:space-between;align-items:baseline;text-decoration:none;color:var(--ink);font-size:17px;padding:7px 0;border-bottom:1px solid var(--line)}
+.grp a span{font-family:var(--en);font-size:14px;color:var(--muted)}
+.grp a:hover{color:var(--terra)}
+
+/* 03 foundation */
+.f-photo{top:0;bottom:0;left:0;width:640px}
+.f-body{position:absolute;right:80px;top:150px;width:760px}
+.f-body .big{font-size:30px;line-height:1.75;font-weight:300;color:var(--ink);margin-top:28px}
+.facts{position:absolute;right:80px;bottom:100px;width:760px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--walnut)}
+.facts>div{padding:22px 0 0 24px}
+.facts .k{display:block;font-family:var(--en);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--terra)}
+.facts b{display:block;font-size:24px;font-weight:500;color:var(--walnut-deep);margin-top:8px;line-height:1.5}
+.facts span{font-size:16px;color:var(--muted)}
+
+/* 04 essence */
+.essence{background:var(--walnut-deep);color:var(--cream)}
+.essence .ph{top:0;bottom:0;right:0;width:560px}
+.essence .idea{position:absolute;left:80px;top:130px;width:860px}
+.essence .idea .en{font-size:92px;font-weight:300;line-height:1.05;letter-spacing:-.01em;color:var(--cream)}
+.essence .idea .fa{font-size:34px;font-weight:300;color:#D9C4A8;margin-top:18px}
+.ess-rows{position:absolute;left:80px;bottom:96px;width:860px}
+.ess-rows>div{display:grid;grid-template-columns:200px 1fr;gap:32px;padding:18px 0;border-top:1px solid rgba(244,239,229,.18)}
+.ess-rows .k{font-size:18px;font-weight:600;color:var(--sage)}
+.ess-rows .k small{display:block;font-family:var(--en);font-size:11px;letter-spacing:.28em;color:rgba(244,239,229,.5);font-weight:400;text-transform:uppercase}
+.ess-rows p{font-size:21px;line-height:1.8;color:#EDE4D3}
+
+/* 05 values */
+.values-g{position:absolute;left:80px;right:80px;top:300px;bottom:110px;display:grid;grid-template-columns:repeat(4,1fr)}
+.val{padding:0 32px;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.val:first-child{border-right:0;padding-right:0}
+.val .n{font-family:var(--en);font-size:60px;font-weight:300;color:var(--walnut);line-height:1;text-align:right}
+.val h3{margin-top:26px;font-size:28px}
+.val p{font-size:19px;margin-top:12px;color:var(--ink)}
+.val .proof{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);font-size:16px;color:var(--muted);line-height:1.8}
+.val .proof b{color:var(--terra);font-weight:600}
+
+/* 06 audience */
+.aud{position:absolute;top:250px;bottom:96px;left:80px;right:80px;display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.aud>div{display:grid;grid-template-rows:230px auto 1fr;min-width:0}
+.aud .pic{position:relative;overflow:hidden}
+.aud .pic img{width:100%;height:100%;object-fit:cover}
+.aud .tag{position:absolute;top:18px;right:18px;background:var(--cream);color:var(--walnut-deep);font-size:14px;font-weight:600;padding:4px 14px}
+.aud .hd{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0 14px;border-bottom:1.5px solid var(--walnut)}
+.aud .hd b{font-size:32px;font-weight:400;color:var(--walnut-deep)}
+.aud .hd span{font-size:13px;letter-spacing:.28em;color:var(--terra)}
+.aud dl{margin:0;display:grid;grid-template-columns:120px 1fr;align-content:start}
+.aud dt,.aud dd{padding:12px 0;border-bottom:1px solid var(--line);font-size:18px;line-height:1.7}
+.aud dt{color:var(--muted)}.aud dd{margin:0;color:var(--ink)}
+
+/* 07 personality */
+.ttl .lede{font-size:24px;color:var(--muted);margin-top:8px}
+.bal{position:absolute;left:80px;right:80px;top:300px}
+.bal .bar{display:flex;height:110px}
+.bal .bar div{display:flex;align-items:flex-end;justify-content:space-between;padding:20px 28px;color:var(--cream)}
+.bal .bar .b{flex:60;background:var(--walnut-deep)}
+.bal .bar .a{flex:40;background:var(--sage);color:var(--night)}
+.bal .bar b{font-size:52px;font-weight:300;line-height:1}
+.bal .bar span{font-size:15px;letter-spacing:.24em;text-transform:uppercase}
+.sliders{position:absolute;left:80px;right:80px;top:470px;bottom:100px;display:grid;grid-template-columns:1fr 1fr;gap:0 80px;align-content:space-evenly}
+.sl{display:grid;grid-template-columns:100px 1fr 100px;gap:22px;align-items:center;font-size:20px;color:var(--ink)}
+.sl span:last-child{text-align:left;font-weight:600;color:var(--walnut-deep)}
+.sl .track{height:2px;background:var(--line);position:relative}
+.sl .track i{position:absolute;top:50%;width:18px;height:18px;background:var(--walnut);transform:translate(50%,-50%) rotate(45deg);right:var(--p)}
+/* 08 tone */
+.tone-p{position:absolute;left:80px;right:80px;top:240px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.tone-p>div{background:var(--walnut-deep);color:var(--cream);padding:26px 28px}
+.tone-p span{font-size:13px;letter-spacing:.3em;color:var(--sage)}
+.tone-p b{display:block;font-family:var(--fh);font-size:30px;font-weight:700;margin:6px 0}
+.tone-p p{font-size:18px;color:#E3D8C5}
+.tone-t{position:absolute;left:80px;right:80px;top:480px;bottom:96px;display:grid;grid-template-rows:auto repeat(4,1fr)}
+.tone-t>div{display:grid;grid-template-columns:200px 1fr 1fr;gap:32px;align-items:center;border-bottom:1px solid var(--line);font-size:19px}
+.tone-t>div>span:first-child{font-weight:600;color:var(--muted);font-size:16px}
+.tone-t>div>span:nth-child(2){color:var(--walnut-deep)}
+.tone-t>div>span:nth-child(3){color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(176,73,31,.6)}
+.tone-t .h{border-bottom:1.5px solid var(--walnut);padding-bottom:10px}
+.tone-t .h .y{color:var(--forest)!important;font-weight:700;text-decoration:none!important}
+.tone-t .h .x{color:var(--terra)!important;font-weight:700;text-decoration:none!important}
+
+/* 08 logo */
+.logo-stage{position:absolute;top:0;bottom:0;left:0;width:760px;background:var(--white);display:grid;place-items:center}
+.logo-stage .wrap{position:relative;width:380px}
+.logo-stage .lg-full{width:100%;color:var(--walnut)}
+.pin{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--terra);color:#fff;font-family:var(--en);font-size:14px;display:grid;place-items:center;box-shadow:0 0 0 5px rgba(255,255,255,.9)}
+.anat{position:absolute;right:80px;top:330px;width:640px}
+.anat>div{display:grid;grid-template-columns:48px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.anat .pin{position:static;box-shadow:none}
+.anat b{display:block;font-size:22px;font-weight:500;color:var(--walnut-deep)}
+.anat p{font-size:18px;line-height:1.75;color:var(--ink)}
+
+/* 09 construction */
+.cons{position:absolute;left:80px;right:80px;top:260px;bottom:100px;display:grid;grid-template-columns:1.1fr 1fr;gap:48px}
+.cons .box{background:var(--white);display:grid;place-items:center;position:relative}
+.cz{position:relative;padding:56px;outline:1.5px dashed var(--terra);background:repeating-linear-gradient(45deg,rgba(176,73,31,.07) 0 8px,transparent 8px 16px)}
+.cz .in{background:var(--white)}
+.cz .lg-full{width:210px;color:var(--walnut)}
+.cz em{position:absolute;font-style:normal;font-family:var(--en);font-size:15px;color:var(--terra)}
+.mins{display:flex;align-items:flex-end;justify-content:center;gap:64px}
+.mins figure{margin:0;text-align:center}
+.mins .lg,.mins .lockup{color:var(--walnut);margin:0 auto 18px}
+.mins b{display:block;font-size:19px;font-weight:500;color:var(--walnut-deep)}
+.mins span{font-size:15px;color:var(--muted)}
+.cons .box .cap{position:absolute;bottom:22px;right:28px;left:28px;font-size:16px;color:var(--muted);text-align:center}
+
+/* 10 variants */
+.vgrid{position:absolute;left:80px;right:80px;top:250px;bottom:96px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:18px}
+.vg{position:relative;display:grid;place-items:center;overflow:hidden}
+.vg .lg-full{width:30%}.vg .lg-mark{width:26%}.vg .lockup{width:66%}.vg .lg-fa{width:56%}
+.vg .cap{position:absolute;bottom:14px;right:18px;left:18px;font-size:14px;display:flex;justify-content:space-between;opacity:.85}
+.vg .cap .en{font-size:11px;letter-spacing:.2em}
+
+/* 11 logo on photo */
+.onph{position:absolute;inset:0;display:grid;grid-template-columns:1.45fr 1fr}
+.onph>div{position:relative;overflow:hidden}
+.onph>div>img{width:100%;height:100%;object-fit:cover}
+.onph .l1{position:absolute;left:64px;bottom:64px;width:260px;color:#fff}
+.onph .l2{position:absolute;left:50%;transform:translateX(-50%);top:70px;width:110px;color:var(--walnut)}
+.rule-tag{position:absolute;background:rgba(24,12,4,.72);color:var(--cream);font-size:15px;padding:8px 16px}
+
+/* 12 laser */
+.laser-ph{position:absolute;top:0;bottom:0;left:0;width:1000px;overflow:hidden}
+.laser-ph>img{width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+.loupe{position:absolute;left:48px;top:48px;width:330px;height:250px;overflow:hidden;border:4px solid var(--paper);box-shadow:0 20px 40px rgba(20,8,2,.45)}
+.loupe img{position:absolute;width:1536px;height:1024px;left:calc(161px - 932px);top:calc(121px - 738px);transform-origin:932px 738px;transform:scale(1.7)}
+.loupe-cap{position:absolute;left:48px;top:310px;width:330px;text-align:center;font-family:var(--en);font-size:12px;letter-spacing:.28em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.laser-spec{position:absolute;right:80px;top:150px;width:460px}
+.spec{width:100%;border-collapse:collapse;margin-top:34px}
+.spec th,.spec td{text-align:right;padding:14px 0;border-bottom:1px solid var(--line);font-size:17px;line-height:1.7;vertical-align:top}
+.spec th{font-weight:600;color:var(--walnut-deep);width:120px}
+.eng-art{display:flex;align-items:center;gap:22px;margin-top:28px;padding:22px;background:var(--white)}
+.eng-art .lg-eng{width:90px;color:var(--walnut)}
+.place{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.place figure{margin:0;background:var(--white);padding:16px 10px 12px;text-align:center}
+.place svg{width:100%;height:96px;display:block}
+.place b{display:block;font-family:var(--fh);font-size:16px;font-weight:700;color:var(--walnut-deep);margin-top:10px}
+.place span{display:block;font-size:13px;color:var(--muted);line-height:1.6}
+.eng-art span{font-size:15px;color:var(--muted);line-height:1.7}
+
+/* 13 CNC */
+.cnc .ph{top:0;bottom:0;left:0;width:1030px}
+.cnc .ph img{object-position:50% 40%}
+.cnc .panel{position:absolute;top:0;bottom:0;right:0;width:570px;background:var(--walnut-deep);color:var(--cream);padding:130px 64px 96px}
+.cnc .panel h2{color:var(--cream);font-size:52px}
+.cnc .spec th,.cnc .spec td{border-color:rgba(244,239,229,.15);color:#E9DFCD;font-size:16px;padding:11px 0}
+.cnc .spec th{color:var(--sage)}
+
+/* 14 palette */
+.pal{position:absolute;left:0;right:0;top:250px;bottom:0;display:grid;grid-template-columns:2.4fr 1.7fr 1.1fr .85fr .7fr}
+.pc{padding:36px 32px 90px;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.pc .nm{font-size:32px;font-weight:400;line-height:1.2}
+.pc .e{font-family:var(--en);font-size:13px;letter-spacing:.28em;text-transform:uppercase;opacity:.75;margin-top:4px}
+.pc dl{margin:22px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-family:var(--en);font-size:14px;direction:ltr}
+.pc dt{opacity:.6}.pc dd{margin:0}
+.pc .r{font-size:15px;margin-top:16px;line-height:1.7;opacity:.9}
+
+/* 15 usage */
+.ratio{position:absolute;left:80px;right:80px;top:270px;display:flex;height:180px}
+.ratio>div{display:flex;flex-direction:column;justify-content:flex-end;padding:16px 18px;min-width:0;overflow:hidden}
+.ratio b{font-family:var(--en);font-size:44px;font-weight:300;line-height:1}
+.ratio span{font-size:15px;margin-top:6px;white-space:nowrap}
+.pairs{position:absolute;left:80px;right:80px;bottom:100px;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.pair{height:200px;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+.pair .t{font-size:30px;font-weight:400}
+.pair .m{font-size:13px;display:flex;justify-content:space-between;opacity:.9}
+.pairs-h{position:absolute;right:80px;top:500px;font-size:20px;font-weight:500;color:var(--walnut-deep)}
+
+/* 16 photography */
+.princ{position:absolute;left:80px;right:80px;top:260px;bottom:96px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:28px}
+.pr{display:grid;grid-template-rows:1fr auto;gap:22px;min-height:0}
+.pr .pic{overflow:hidden;min-height:0}.pr .pic img{width:100%;height:100%;object-fit:cover}
+.pr .k{font-size:12px;letter-spacing:.3em;color:var(--terra)}
+.pr h3{margin:6px 0 4px}
+.pr p{font-size:17px;line-height:1.75;color:var(--ink)}
+
+/* 17 photo types */
+.types{position:absolute;left:80px;right:80px;top:250px;bottom:96px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.ty{display:grid;grid-template-rows:1fr auto;gap:18px;min-height:0}
+.ty .pic{overflow:hidden;min-height:0;position:relative}.ty .pic img{width:100%;height:100%;object-fit:cover}
+.ty .pic .rt{position:absolute;top:12px;left:12px;background:rgba(251,248,242,.9);font-family:var(--en);font-size:11px;letter-spacing:.2em;padding:3px 10px;color:var(--walnut-deep)}
+.ty h3{font-size:24px}.ty p{font-size:16px;line-height:1.75;color:var(--ink)}
+
+/* 18 art direction */
+.adg{position:absolute;left:80px;right:80px;top:250px;bottom:96px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.adc{background:var(--white);padding:26px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.adc .k{font-size:12px;letter-spacing:.3em;color:var(--terra)}
+.adc svg{width:100%;height:auto;display:block;background:var(--paper)}
+.adc ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.adc li{font-size:15.5px;line-height:1.7;padding-right:16px;position:relative}
+.adc li::before{content:"";position:absolute;right:0;top:.75em;width:6px;height:6px;background:var(--walnut);transform:rotate(45deg)}
+.preset{width:100%;border-collapse:collapse;font-size:15px}
+.preset td{padding:7px 0;border-bottom:1px solid var(--line)}
+.preset td:last-child{text-align:left;font-family:var(--en);direction:ltr}
+.props{display:flex;flex-wrap:wrap;gap:6px}
+.props span{font-size:13px;padding:3px 10px;border:1px solid var(--line);background:var(--paper)}
+.props span.x{color:var(--terra);text-decoration:line-through;border-style:dashed}
+
+/* 19 typography */
+.tyg{position:absolute;left:80px;right:80px;top:250px;bottom:96px;display:grid;grid-template-columns:1fr 1fr 1.15fr}
+.tyg>div{padding:0 40px;border-right:1px solid var(--line);min-width:0}
+.tyg>div:first-child{border-right:0;padding-right:0}
+.tyg .big{font-size:170px;line-height:1;color:var(--walnut);font-weight:300}
+.tyg h3{margin-top:26px}
+.tyg .w{display:flex;gap:18px;font-size:20px;color:var(--walnut-deep);margin-top:12px;flex-wrap:wrap}
+.tyg .gl{font-size:20px;color:var(--muted);margin-top:16px;line-height:1.8;word-break:break-all}
+.ts>div{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+.ts .k{font-family:var(--en);font-size:12px;color:var(--muted)}
+.ts .s{color:var(--walnut-deep);white-space:nowrap;overflow:hidden}
+
+/* 20 graphic */
+.gfx{position:absolute;left:80px;right:80px;top:250px;bottom:96px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.gf{display:grid;grid-template-rows:1fr auto;gap:20px;min-height:0}
+.gf .tile{background:var(--cream);position:relative;overflow:hidden;display:grid;place-items:center}
+.gf .tile svg{position:absolute;inset:0;width:100%;height:100%}
+.gf h3{color:var(--cream)}.gf p{font-size:17px;color:#C9D0C4;line-height:1.75;margin-top:6px}
+.archs{display:flex;gap:16px;align-items:flex-end}
+.archs i{display:block;border-radius:999px 999px 0 0;border:2px solid var(--walnut)}
+.dias{display:flex;gap:26px}.dias i{width:20px;height:20px;background:var(--walnut);transform:rotate(45deg)}
+.wd{--d:18px;display:inline-flex;align-items:center;gap:calc(var(--d)*1.25);color:var(--walnut)}
+.wd i{display:block;width:var(--d);height:var(--d);background:currentColor;transform:rotate(45deg)}
+.wd i.mid{background:var(--terra)}
+.divd{display:flex;align-items:center;gap:20px;width:78%;color:var(--walnut)}
+.divd::before,.divd::after{content:"";height:1.5px;background:currentColor;flex:1}
+.divd span{font-family:var(--en);letter-spacing:.45em;font-size:16px;padding-left:.45em}
+
+/* 21 website — storefront mock in the reference site's structure */
+.web{background:#DCD3C5}
+.browser{position:absolute;left:60px;right:60px;top:60px;bottom:60px;background:#000;box-shadow:0 30px 60px rgba(0,0,0,.35);overflow:hidden;border-radius:10px}
+.browser .chrome{height:34px;background:#E9E4DB;display:flex;align-items:center;gap:7px;padding:0 14px;direction:ltr}
+.browser .chrome i{width:11px;height:11px;border-radius:50%;background:#CFC6B6}
+.browser .chrome span{margin-left:18px;font-family:var(--en);font-size:13px;color:#6E6A62;background:#fff;padding:3px 16px;border-radius:5px}
+.site{position:absolute;top:34px;left:0;right:0;bottom:0;overflow:hidden}
+.site .announce{position:absolute;top:0;left:0;right:0;height:42px;background:#0E0905;color:#EFE7DA;display:grid;place-items:center;font-size:15px;z-index:3}
+.site .hero{position:absolute;top:42px;left:0;right:0;bottom:0}
+.site .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.site .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,9,5,.62) 0%,rgba(14,9,5,.18) 34%,rgba(14,9,5,.12) 60%,rgba(14,9,5,.45) 100%)}
+.site .hdr{position:absolute;top:58px;left:40px;right:40px;display:grid;grid-template-columns:220px 1fr auto;gap:40px;align-items:center;z-index:3;color:#F4EFE5}
+.site .hdr .lockup{width:200px;color:#F4EFE5}
+.site .search{height:44px;border-radius:8px;background:rgba(244,239,229,.16);backdrop-filter:blur(6px);display:flex;align-items:center;gap:12px;padding:0 16px;font-size:15px;color:rgba(244,239,229,.85)}
+.site .search svg,.site .icons svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6}
+.site .icons{display:flex;gap:20px;align-items:center;font-size:15px}
+.site .nav{position:absolute;top:130px;left:0;right:0;display:flex;justify-content:center;gap:34px;color:#F4EFE5;font-size:16px;z-index:3;align-items:center}
+.site .nav .pill{background:#F4EFE5;color:var(--terra);padding:4px 16px;border-radius:7px}
+.site .copy{position:absolute;top:300px;left:0;right:0;text-align:center;color:#fff;z-index:3}
+.site .copy h4{font-size:76px;font-weight:300;line-height:1.15;margin:0;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.site .copy .en{font-size:20px;letter-spacing:.42em;text-transform:uppercase;margin-top:16px;padding-left:.42em}
+.site .cta{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);background:#0E0905;color:#F4EFE5;font-size:18px;padding:16px 34px;border-radius:7px;z-index:3}
+.site .dots{position:absolute;left:34px;top:50%;transform:translateY(-50%);width:16px;height:110px;border-radius:9px;background:rgba(255,255,255,.18);z-index:3;padding:4px}
+.site .dots i{display:block;width:8px;height:58px;border-radius:5px;background:#fff;margin:auto}
+.site .copy .wd{--d:11px;color:#F4EFE5;margin-bottom:28px}
+
+/* 22 instagram */
+.ig{background:linear-gradient(180deg,var(--paper),#EFE6D7)}
+.phone{position:absolute;left:150px;top:36px;width:404px;height:828px;border-radius:62px;background:#111;padding:12px;box-shadow:0 40px 70px rgba(30,13,5,.35),inset 0 0 0 2px #3A3A3A}
+.scr{width:100%;height:100%;border-radius:51px;overflow:hidden;background:#fff;position:relative;direction:ltr;font-family:-apple-system,"Segoe UI",var(--en),sans-serif;color:#111}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:118px;height:34px;border-radius:20px;background:#000;z-index:2}
+.sb{height:52px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-size:15px;font-weight:600}
+.sb .r{display:flex;gap:5px;align-items:center}
+.sb .r i{display:block;background:#111;border-radius:2px}
+.ighd{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 8px}
+.ighd b{font-size:19px;font-weight:700;display:flex;align-items:center;gap:4px}
+.ighd svg,.igtabs svg,.ignav svg{width:24px;height:24px;stroke:#111;fill:none;stroke-width:1.8}
+.ighd .ic{display:flex;gap:18px}
+.igprof{display:flex;align-items:center;gap:22px;padding:0 16px}
+.av{width:84px;height:84px;border-radius:50%;padding:3px;background:conic-gradient(#C9A27A,#61351C,#97AD87,#C9A27A);flex:none}
+.av div{width:100%;height:100%;border-radius:50%;background:var(--walnut);border:3px solid #fff;display:grid;place-items:center}
+.av .lg-mark{width:50%;color:#F4EFE5}
+.stats{display:flex;flex:1;justify-content:space-around;text-align:center}
+.stats b{display:block;font-size:17px;font-weight:700}.stats span{font-size:13px}
+.bio{padding:8px 16px 0;font-size:13.5px;line-height:1.45}
+.bio .nm{font-weight:700;font-family:var(--fa)}
+.bio .cat{color:#737373;font-size:12.5px}
+.bio .fa{font-family:var(--fa);unicode-bidi:plaintext}
+.bio .ln{color:#00376B;font-weight:600}
+.btns{display:flex;gap:6px;padding:10px 16px}
+.btns span{flex:1;text-align:center;font-size:14px;font-weight:600;padding:7px 0;border-radius:8px;background:#EFEFEF}
+.btns span.f{background:#0095F6;color:#fff}
+.hl{display:flex;gap:14px;padding:6px 16px 10px}
+.hl div{text-align:center;font-size:11.5px;font-family:var(--fa);width:62px}
+.hl i{display:block;width:60px;height:60px;border-radius:50%;border:1px solid #DBDBDB;padding:3px;margin-bottom:4px}
+.hl i span{display:block;width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center}
+.igtabs{display:flex;border-top:1px solid #EFEFEF}
+.igtabs div{flex:1;display:grid;place-items:center;height:42px}
+.igtabs div:first-child{border-bottom:1.5px solid #111}
+.iggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.iggrid img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.ignav{position:absolute;bottom:0;left:0;right:0;height:72px;background:#fff;border-top:1px solid #EFEFEF;display:flex;justify-content:space-around;align-items:flex-start;padding-top:14px}
+.ignav .me{width:26px;height:26px;border-radius:50%;background:var(--walnut);border:2px solid #111}
+.ig-side{position:absolute;right:80px;top:130px;width:780px}
+.posts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.post{margin:0}
+.pimg{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden}
+.pimg>img{width:100%;height:100%;object-fit:cover}
+.pimg .cap-b{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff;background:linear-gradient(0deg,rgba(20,10,4,.7),rgba(20,10,4,0) 45%)}
+.pimg .cap-b .en{font-size:11px;letter-spacing:.3em;opacity:.85}
+.pimg .cap-b b{font-family:var(--fh);font-size:20px;font-weight:700}
+.pimg .cap-b small{font-size:13px;opacity:.9}
+.pimg.quote{background:var(--cream);display:grid;place-items:center}
+.pimg.quote .grain-mini{position:absolute;inset:0;width:100%;height:100%}
+.pimg .q{position:relative;text-align:center;color:var(--walnut-deep);display:grid;justify-items:center;gap:12px;padding:16px}
+.pimg .q .lg-mark{width:36px;color:var(--walnut)}
+.pimg .q b{font-family:var(--fh);font-size:24px;font-weight:700;line-height:1.5}
+.pimg .q .en{font-size:10px;letter-spacing:.3em;color:var(--walnut)}
+.pimg .cap-g{position:absolute;left:0;right:0;bottom:0;background:var(--forest);color:var(--cream);padding:14px 18px}
+.pimg .cap-g b{display:block;font-family:var(--fh);font-size:20px;font-weight:700}
+.pimg .cap-g small{font-size:13px;color:#C9D2C4}
+.post figcaption{font-size:14px;color:var(--muted);margin-top:10px}
+.iggrid.tiles .tl{aspect-ratio:1;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-family:var(--fh);padding:6px}
+.iggrid.tiles .tl b{font-size:12.5px;font-weight:700;line-height:1.45;position:relative}
+.iggrid.tiles .tl b.big{font-size:34px;line-height:1}
+.iggrid.tiles .tl small{font-size:10px;opacity:.9;position:relative}
+.iggrid.tiles .tl small.en{font-size:8px;letter-spacing:.2em}
+.iggrid.tiles .tl .lg-mark{width:26px}
+.iggrid.tiles .tl .lg-mark.xl{width:50px}
+.iggrid.tiles .tl .grain-mini{position:absolute;inset:0;width:100%;height:100%}
+.iggrid.tiles .wd{--d:7px;color:currentColor;margin-bottom:4px}
+.mir{display:block;width:34%;aspect-ratio:1/1.55;border-radius:999px 999px 3px 3px;border:4px solid #8A5A35;background:linear-gradient(140deg,#E9EEF0 0%,#C9D2D6 45%,#F3F6F7 55%,#B9C3C8 100%)}
+.mir.sm{width:30%}
+.mir.lg2{width:38%;border-width:8px;margin-top:-30px}
+.pimg.ds{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:18px}
+.pimg .pc-t{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:var(--walnut-deep)}
+.pimg .pc-t .en{display:block;font-size:10px;letter-spacing:.3em;color:var(--terra)}
+.pimg .pc-t b{display:block;font-family:var(--fh);font-size:19px;font-weight:700}
+.pimg .pc-t small{font-size:13px;color:var(--muted)}
+.pimg .step{position:absolute;top:16px;right:18px;font-size:11px;letter-spacing:.2em}
+.pimg .tip{font-family:var(--fh);font-size:21px;font-weight:700;line-height:1.55}
+.pimg.ds .lg-mark{width:38px;color:var(--cream)}
+.pimg .cta{font-size:12px;border:1px solid currentColor;padding:4px 14px;margin-top:6px}
+.ig-pal{display:flex;align-items:center;gap:8px;margin-top:26px}
+.ig-pal span{width:34px;height:34px;border:1px solid var(--line)}
+.ig-pal em{font-style:normal;font-size:15px;color:var(--ink);margin-right:12px}
+.ig-rule{font-size:17px;color:var(--ink);margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
+.feed-rules{margin-top:40px}
+.feed-rules>div{display:grid;grid-template-columns:170px 1fr;gap:24px;padding:18px 0;border-bottom:1px solid var(--line)}
+.feed-rules b{font-size:19px;font-weight:600;color:var(--walnut-deep)}
+.feed-rules p{font-size:18px;line-height:1.75}
+
+/* 23 packaging */
+.packg{position:absolute;left:80px;right:80px;top:250px;bottom:96px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:24px}
+.pk{display:grid;grid-template-rows:1fr auto;gap:18px;min-height:0}
+.pk .art{position:relative;overflow:hidden;display:grid;place-items:center}
+.pk h3{font-size:22px}.pk p{font-size:16px;line-height:1.7;color:var(--ink);margin-top:4px}
+.kraft{background:#B99467;background-image:radial-gradient(rgba(70,40,15,.2) 1px,transparent 1.4px);background-size:5px 6px}
+.stamp{color:rgba(36,16,4,.82);mix-blend-mode:multiply;width:120px;filter:blur(.3px)}
+.stamp .lg-eng{width:100%}
+.tape{position:absolute;top:0;bottom:0;width:110px;left:70px;background:var(--walnut);display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:20px 0}
+.tape i{width:44px;color:#E9DCC6}
+.seal{width:230px;height:230px;border-radius:50%;background:var(--walnut);display:grid;place-items:center;position:relative;color:var(--cream)}
+.seal .lg-mark{width:70px;color:var(--cream)}
+.seal svg{position:absolute;inset:0;width:100%;height:100%}
+.cards{display:grid;gap:16px;justify-items:center}
+.bc{width:300px;height:194px;display:grid;place-items:center;box-shadow:0 14px 26px -14px rgba(0,0,0,.5)}
+.bc.f{background:var(--walnut)}.bc.f .lg-full{width:70px;color:#E9DCC6}
+.bc.b{background:var(--paper);padding:24px;display:flex;flex-direction:column;justify-content:space-between;font-size:13px;line-height:1.8}
+
+/* 24 governance */
+.dog{position:absolute;left:80px;right:80px;top:250px;height:420px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:16px}
+.dd{position:relative;background:var(--white);display:grid;place-items:center;overflow:hidden}
+.dd .lg-full{width:62px;color:var(--walnut)}
+.dd .c{position:absolute;bottom:10px;right:14px;left:14px;font-size:14px;display:flex;gap:8px;align-items:center}
+.dd .c i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;flex:none}
+.dd.y .c i{background:var(--forest)}.dd.n .c i{background:var(--terra)}
+.dd.n::after{content:"";position:absolute;inset:0;background:linear-gradient(to top left,transparent calc(50% - 1px),rgba(176,73,31,.5) 50%,transparent calc(50% + 1px))}
+.chk{position:absolute;left:80px;right:80px;bottom:96px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;border-top:1.5px solid var(--walnut);padding-top:20px}
+.chk div{font-size:16px;line-height:1.7;display:grid;grid-template-columns:22px 1fr;gap:10px}
+.chk div::before{content:"";width:15px;height:15px;border:1.5px solid var(--walnut);margin-top:6px}
+
+/* 25 closing */
+.closing .ph{inset:0}
+.closing .ph img{object-position:50% 45%;filter:brightness(.62) contrast(1.12) saturate(.95)}
+.closing .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(30,14,5,0) 0%,rgba(30,14,5,.35) 70%,rgba(20,9,3,.6) 100%)}
+.closing .c{position:absolute;inset:0 0 140px;display:grid;place-items:center;align-content:center;gap:30px;color:var(--cream);text-align:center}
+.closing .c .lg-full{width:190px;color:var(--cream)}
+.closing .c .wd{--d:12px;color:#D9C4A8}
+.closing .c .en{font-size:22px;letter-spacing:.5em;text-transform:uppercase;padding-left:.5em}
+
+/* deck nav */
+.dnav{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:rgba(30,20,14,.92);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:6px;z-index:5;direction:ltr}
+.dnav button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#E9DCC6}
+.dnav button:hover{background:rgba(255,255,255,.08)}
+.dnav button:focus-visible{outline:2px solid var(--sage)}
+.dnav span{font-family:var(--en);font-size:13px;color:#E9DCC6;min-width:70px;text-align:center;letter-spacing:.1em}
+
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{background:#fff}
+  .deck{padding:0!important;gap:0!important;display:block}
+  .slide{width:1600px!important;max-width:none;height:900px;box-shadow:none;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cv{transform:none!important}
+  .dnav{display:none!important}
+}
+</style>
+
+<main class="deck" id="deck">
+
+<!-- 01 COVER -->
+<section class="slide cover" id="s1" aria-label="جلد"><div class="cv">
+  <div class="ph"><img src="assets/photos/living.jpg" alt="آینه‌ی طاقی چوب گردو بالای کنسول بلوط در نشیمن"></div>
+  <div class="shade"></div>
+  <div class="cv-top"><i class="lg lg-mark"></i><span class="en">MEHRACHOOB</span></div>
+  <div class="cv-title"><span class="en kicker">Identity Guidelines</span><h1 class="en">Brand<br>Book</h1><p>راهنمای هویت برند مهرآچوب</p></div>
+  <div class="bt"><div class="a">Crafted for Living</div><div class="v"><span>v01</span><i></i><span>05/09</span></div></div>
+</div></section>
+
+<!-- 02 CONTENTS -->
+<section class="slide contents" id="s2" aria-label="فهرست"><div class="cv">
+  <div class="side"><i class="lg lg-mark"></i><div><h2>فهرست</h2><div class="en">Contents</div></div></div>
+  <div class="groups">
+    <div class="grp"><div class="arch"><img src="assets/photos/coffeebar.jpg" alt="" style="object-position:30% 50%"></div><div class="gn"><b>برند</b><span>Brand</span></div>
+      <a href="#s3">بنیان برند<span>03</span></a><a href="#s4">جوهره و وعده<span>04</span></a><a href="#s5">ارزش‌ها<span>05</span></a><a href="#s6">مخاطب<span>06</span></a><a href="#s7">شخصیت<span>07</span></a><a href="#s8">لحن کلامی<span>08</span></a></div>
+    <div class="grp"><div class="arch"><img src="assets/photos/board-engraved.jpg" alt="" style="object-position:50% 55%"></div><div class="gn"><b>لوگو</b><span>Logo</span></div>
+      <a href="#s9">لوگوی تأییدشده<span>09</span></a><a href="#s10">حریم و اندازه<span>10</span></a><a href="#s11">حالت‌ها و رنگ‌ها<span>11</span></a><a href="#s12">لوگو روی عکس<span>12</span></a><a href="#s13">حک لیزری<span>13</span></a><a href="#s14">سردر CNC<span>14</span></a></div>
+    <div class="grp"><div class="arch"><img src="assets/photos/detail.jpg" alt=""></div><div class="gn"><b>سیستم بصری</b><span>Visual</span></div>
+      <a href="#s15">پالت رنگ<span>15</span></a><a href="#s16">کاربرد رنگ<span>16</span></a><a href="#s17">جهت عکاسی<span>17</span></a><a href="#s18">انواع عکس<span>18</span></a><a href="#s19">هدایت هنری<span>19</span></a><a href="#s20">تایپوگرافی<span>20</span></a><a href="#s21">زبان گرافیکی<span>21</span></a></div>
+    <div class="grp"><div class="arch"><img src="assets/photos/mug-hands.jpg" alt=""></div><div class="gn"><b>کاربردها</b><span>Applications</span></div>
+      <a href="#s22">وب‌سایت<span>22</span></a><a href="#s23">اینستاگرام<span>23</span></a><a href="#s24">بسته‌بندی<span>24</span></a><a href="#s25">بایدها و نبایدها<span>25</span></a></div>
+  </div>
+  <div class="ft" style="left:80px;right:500px"><span>Mehrachoob — Brand Book v01</span><span>02</span></div>
+</div></section>
+
+<!-- 03 FOUNDATION -->
+<section class="slide" id="s3" aria-label="بنیان برند"><div class="cv">
+  <div class="ph f-photo"><img src="assets/photos/coffeebar.jpg" alt="کافی‌بار خانگی با ماگ‌ها، سینی و آینه‌ی چوبی" style="object-position:28% 50%"></div>
+  <div class="eb" style="left:720px"><b>03</b>Brand Foundation</div>
+  <div class="f-body">
+    <h2>برند سبک زندگی چوبی</h2>
+    <p class="big">مهرآچوب آینه و اکسسوری‌های چوبی برای خانه‌ی مدرن می‌سازد؛ قطعه‌هایی دکوراتیو که دیده می‌شوند، هر روز به کار می‌آیند و به فضای مینیمال امروز، گرمای چوب طبیعی می‌دهند.</p>
+  </div>
+  <div class="facts">
+    <div><span class="k">Flagship</span><b>آینه با قاب چوبی</b><span>محصول شاخص برند</span></div>
+    <div><span class="k">Channels</span><b>خرده و عمده، هم‌زمان</b><span>هر دو در جریان است</span></div>
+    <div><span class="k">Role</span><b>دکوراتیو و کاربردی</b><span>گرما برای خانه‌ی مدرن</span></div>
+  </div>
+  <div class="ft" style="left:720px"><span>Mehrachoob — Brand Book v01</span><span>03</span></div>
+</div></section>
+
+<!-- 04 ESSENCE -->
+<section class="slide essence on-dark" id="s4" aria-label="جوهره و وعده"><div class="cv">
+  <div class="ph"><img src="assets/photos/hallway.jpg" alt="آینه‌ی ایستاده‌ی طاقی گردو در ورودی خانه"></div>
+  <div class="eb"><b>04</b>Essence &amp; Promise</div>
+  <div class="idea"><div class="en">Crafted for Living</div><div class="fa">ساخته‌شده برای زندگی</div></div>
+  <div class="ess-rows">
+    <div><span class="k">جوهره<small>Essence</small></span><p>گرمای چوب طبیعی، در خانه‌ی مدرن</p></div>
+    <div><span class="k">وعده<small>Promise</small></span><p>قطعه‌های چوبی دکوراتیو و کاربردی که فضای مدرن را گرم و زنده می‌کنند؛ ساخته برای استفاده‌ی هر روز و ماندگار در گذر زمان.</p></div>
+    <div><span class="k">جایگاه<small>Positioning</small></span><p>برای خانه‌های مدرن و مینیمالی که گرما کم دارند، مهرآچوب برند سبک زندگی چوبی است: آینه و اکسسوری دکوراتیو که زیبایی، کاربرد و کیفیت ساخت را با هم به خانه می‌آورد.</p></div>
+    <div><span class="k">نام<small>Name</small></span><p>مهر، یعنی گرما و محبت. مهرآچوب، چوبی است که این گرما را به خانه می‌آورد.</p></div>
+  </div>
+  <div class="ft" style="right:640px"><span>Mehrachoob — Brand Book v01</span><span>04</span></div>
+</div></section>
+
+<!-- 05 VALUES -->
+<section class="slide" id="s5" aria-label="ارزش‌ها" style="background:var(--paper)"><div class="cv">
+  <div class="eb"><b>05</b>Values</div>
+  <div class="ttl"><h2>چهار اصل، در هر قطعه</h2></div>
+  <div class="values-g">
+    <div class="val"><span class="n en">Warmth</span><h3>گرما به خانه</h3><p>چوب طبیعی، سردی فضای مدرن را می‌شکند.</p><div class="proof"><b>در عمل:</b> هر محصول در فضای واقعی خانه معرفی می‌شود.</div></div>
+    <div class="val"><span class="n en">Design</span><h3>دکوراتیو و مدرن</h3><p>هر قطعه برای دیده شدن طراحی می‌شود، نه برای پنهان ماندن.</p><div class="proof"><b>در عمل:</b> فرم مینیمال، هماهنگ با دکور معاصر.</div></div>
+    <div class="val"><span class="n en">Use</span><h3>ساخته برای استفاده</h3><p>زیبایی‌ای که هر روز به کار می‌آید.</p><div class="proof"><b>در عمل:</b> ابعاد، جنس و کاربرد دقیق در هر معرفی.</div></div>
+    <div class="val"><span class="n en">Craft</span><h3>جزئیات و دوام</h3><p>لبه، اتصال و پرداخت؛ چوبی که با زمان پخته‌تر می‌شود.</p><div class="proof"><b>در عمل:</b> عکس نزدیک از جزئیات و راهنمای نگهداری.</div></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>05</span></div>
+</div></section>
+
+<!-- 06 AUDIENCE -->
+<section class="slide" id="s6" aria-label="مخاطب"><div class="cv">
+  <div class="eb"><b>06</b>Audience</div>
+  <div class="ttl"><h2>دو مخاطب، هم‌زمان</h2></div>
+  <div class="aud">
+    <div><div class="pic"><img src="assets/photos/coffeebar.jpg" alt="کافی‌بار چوبی خانگی با محصولات دکوراتیو" style="object-position:50% 45%"><span class="tag">خرده‌فروشی</span></div>
+      <div class="hd"><b>خانه‌ها</b><span class="en">RETAIL · B2C</span></div>
+      <dl><dt>چه کسی</dt><dd>کسانی که خانه‌شان را با سلیقه‌ی معاصر می‌چینند و گرمای چوب طبیعی را می‌خواهند.</dd>
+      <dt>چه می‌خواهد</dt><dd>قطعه‌ی شیک و ماندگار، عکس واقعی، ابعاد دقیق، ارسال امن.</dd>
+      <dt>کجا</dt><dd>اینستاگرام، وب‌سایت، فروشگاه.</dd></dl></div>
+    <div><div class="pic"><img src="assets/photos/mugs.jpg" alt="ردیف ماگ‌های چوبی گردو برای سفارش عمده" style="object-position:50% 55%"><span class="tag">عمده‌فروشی</span></div>
+      <div class="hd"><b>کسب‌وکارها</b><span class="en">WHOLESALE · B2B</span></div>
+      <dl><dt>چه کسی</dt><dd>فروشگاه‌های دکور و لوازم خانه، کافه‌ها، طراحان داخلی و پروژه‌ها.</dd>
+      <dt>چه می‌خواهد</dt><dd>کیفیت یکسان در تعداد بالا، موجودی قابل اتکا، قیمت پلکانی.</dd>
+      <dt>کجا</dt><dd>فروش مستقیم، بخش عمده‌ی وب‌سایت.</dd></dl></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>06</span></div>
+</div></section>
+
+<!-- 07 PERSONALITY -->
+<section class="slide" id="s7" aria-label="شخصیت" style="background:var(--paper)"><div class="cv">
+  <div class="eb"><b>07</b>Personality</div>
+  <div class="ttl"><h2>شخصیت برند</h2><p class="lede">در ظاهر مدرن و خوش‌سلیقه، در رفتار گرم و صمیمی.</p></div>
+  <div class="bal">
+    <div class="bar"><div class="b"><span class="en">Modern &amp; Refined</span><b class="en">60%</b></div><div class="a"><span class="en">Warm &amp; Organic</span><b class="en">40%</b></div></div>
+  </div>
+  <div class="sliders">
+    <div class="sl"><span>سنتی</span><div class="track"><i style="--p:70%"></i></div><span>مدرن</span></div>
+    <div class="sl"><span>شلوغ</span><div class="track"><i style="--p:78%"></i></div><span>مینیمال</span></div>
+    <div class="sl"><span>خنک</span><div class="track"><i style="--p:66%"></i></div><span>گرم</span></div>
+    <div class="sl"><span>پرهیجان</span><div class="track"><i style="--p:75%"></i></div><span>آرام</span></div>
+    <div class="sl"><span>صنعتی</span><div class="track"><i style="--p:62%"></i></div><span>دست‌ساز</span></div>
+    <div class="sl"><span>رسمی</span><div class="track"><i style="--p:55%"></i></div><span>صمیمی</span></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>07</span></div>
+</div></section>
+
+<!-- 08 TONE -->
+<section class="slide" id="s8" aria-label="لحن کلامی"><div class="cv">
+  <div class="eb"><b>08</b>Tone of Voice</div>
+  <div class="ttl"><h2>لحن کلامی</h2></div>
+  <div class="tone-p">
+    <div><span class="en">01</span><b>دقیق</b><p>جنس، ابعاد و قیمت را صریح می‌گوییم.</p></div>
+    <div><span class="en">02</span><b>گرم، نه خودمانی</b><p>«شما» خطاب می‌کنیم؛ محترم و نزدیک.</p></div>
+    <div><span class="en">03</span><b>مطمئن، بی‌اغراق</b><p>کیفیت را نشان می‌دهیم، فریاد نمی‌زنیم.</p></div>
+  </div>
+  <div class="tone-t">
+    <div class="h"><span></span><span class="y">می‌نویسیم</span><span class="x">نمی‌نویسیم</span></div>
+    <div><span>معرفی محصول</span><span>آینه‌ی طاقی، قاب گردو، ۶۰ در ۹۰ سانتی‌متر.</span><span>لاکچری‌ترین آینه‌ی بازار!!!</span></div>
+    <div><span>کپشن</span><span>رگه‌های این قاب، فقط مال همین قطعه است.</span><span>محصولی بی‌نظیر که زندگی‌تان را متحول می‌کند.</span></div>
+    <div><span>پیام سفارش</span><span>سفارش شما بسته‌بندی شد و فردا ارسال می‌شود.</span><span>سفارشت اوکی شد عزیزم!</span></div>
+    <div><span>پاسخ به عمده</span><span>برای سفارش بالای ۵۰ عدد، قیمت پلکانی دارید.</span><span>قیمت عمده؟ دایرکت بده.</span></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>08</span></div>
+</div></section>
+
+<!-- 08 LOGO -->
+<section class="slide" id="s9" aria-label="لوگو"><div class="cv">
+  <div class="logo-stage"><div class="wrap"><i class="lg lg-full" role="img" aria-label="لوگوی مهرآچوب"></i>
+    <span class="pin" style="left:-12px;top:20%">1</span><span class="pin" style="left:46%;top:2%">2</span><span class="pin" style="left:44%;top:46%">3</span><span class="pin" style="left:-12px;top:78%">4</span></div></div>
+  <div class="eb" style="left:840px"><b>09</b>Logo</div>
+  <div class="ttl"><h2>آینه‌ای از چوب،<br>درختی در دل آن</h2></div>
+  <div class="anat">
+    <div><span class="pin">1</span><div><b>قاب آینه</b><p>آینه‌ای طاقی با قاب چوبی؛ همان محصول شاخص برند.</p></div></div>
+    <div><span class="pin">2</span><div><b>رگه‌ها</b><p>موج‌های بالای قاب، رگه‌ی چوب و تاج درخت‌اند.</p></div></div>
+    <div><span class="pin">3</span><div><b>درخت و M</b><p>تنه از پایین قاب بالا می‌آید و حرف M را می‌سازد.</p></div></div>
+    <div><span class="pin">4</span><div><b>لوگوتایپ</b><p>دست‌نویس؛ هرگز با فونت بازسازی نمی‌شود.</p></div></div>
+  </div>
+  <div class="ft" style="left:840px"><span>Mehrachoob — Brand Book v01</span><span>09</span></div>
+</div></section>
+
+<!-- 09 CONSTRUCTION -->
+<section class="slide" id="s10" aria-label="حریم و اندازه" style="background:var(--paper)"><div class="cv">
+  <div class="eb"><b>10</b>Clear Space &amp; Size</div>
+  <div class="ttl"><h2>حریم و حداقل اندازه</h2></div>
+  <div class="cons">
+    <div class="box"><div class="cz"><em style="top:16px;left:50%;transform:translateX(-50%)">2x</em><em style="bottom:16px;left:50%;transform:translateX(-50%)">2x</em><em style="left:16px;top:50%">2x</em><em style="right:16px;top:50%">2x</em><div class="in"><i class="lg lg-full"></i></div></div><span class="cap">x = ضخامت قاب بیرونی آینه</span></div>
+    <div class="box"><div class="mins">
+      <figure><i class="lg lg-full" style="width:84px"></i><b>کامل</b><span><span class="en">96px</span> · <span class="en">25mm</span></span></figure>
+      <figure><i class="lg lg-mark" style="width:40px"></i><b>نشانه</b><span><span class="en">24px</span> · <span class="en">8mm</span></span></figure>
+      <figure><div class="lockup" style="width:170px"><i class="lg lg-mark"></i><i class="lg lg-word"></i></div><b>افقی</b><span><span class="en">120px</span> · <span class="en">35mm</span></span></figure>
+    </div><span class="cap">دیجیتال · چاپ</span></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>10</span></div>
+</div></section>
+
+<!-- 10 VARIANTS -->
+<section class="slide" id="s11" aria-label="حالت‌های لوگو"><div class="cv">
+  <div class="eb"><b>11</b>Logo Variations</div>
+  <div class="ttl"><h2>حالت‌ها و رنگ‌ها</h2></div>
+  <div class="vgrid">
+    <div class="vg" style="background:var(--white);color:var(--walnut)"><i class="lg lg-full"></i><div class="cap"><span>اصلی</span><span class="en">PRIMARY</span></div></div>
+    <div class="vg" style="background:var(--walnut);color:var(--cream)"><i class="lg lg-full"></i><div class="cap"><span>معکوس</span><span class="en">REVERSED</span></div></div>
+    <div class="vg" style="background:var(--forest);color:var(--cream)"><i class="lg lg-full"></i><div class="cap"><span>روی جنگلی</span><span class="en">ON FOREST</span></div></div>
+    <div class="vg" style="background:#fff;color:#151515;outline:1px solid var(--line);outline-offset:-1px"><i class="lg lg-full"></i><div class="cap"><span>تک‌رنگ</span><span class="en">MONO</span></div></div>
+    <div class="vg" style="background:var(--cream);color:var(--walnut)"><i class="lg lg-mark"></i><div class="cap"><span>نشانه</span><span class="en">SYMBOL</span></div></div>
+    <div class="vg" style="background:var(--paper);color:var(--walnut)"><div class="lockup"><i class="lg lg-mark"></i><i class="lg lg-word"></i></div><div class="cap"><span>افقی</span><span class="en">HORIZONTAL</span></div></div>
+    <div class="vg" style="background:var(--sage);color:var(--walnut-deep)"><i class="lg lg-fa"></i><div class="cap"><span>لوگوتایپ</span><span class="en">WORDMARK</span></div></div>
+    <div class="vg" style="background:var(--night);color:var(--cream)"><div style="display:grid;justify-items:center;gap:18px;width:46%"><i class="lg lg-mark" style="width:40%"></i><i class="lg lg-en" style="width:100%"></i></div><div class="cap"><span>نشانه و نام لاتین</span><span class="en">SYMBOL + LATIN</span></div></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>11</span></div>
+</div></section>
+
+<!-- 11 ON PHOTO -->
+<section class="slide on-dark" id="s12" aria-label="لوگو روی عکس"><div class="cv">
+  <div class="onph">
+    <div><img src="assets/photos/kitchen.jpg" alt="آشپزخانه با ظروف چوبی" style="object-position:50% 80%"><div class="lockup l1"><i class="lg lg-mark"></i><i class="lg lg-word"></i></div><span class="rule-tag" style="left:64px;bottom:150px">روی بخش تیره و آرام: کاهگلی یا سفید</span></div>
+    <div><img src="assets/photos/closing.jpg" alt="دیوار کاهگلی با سایه‌ی برگ و قفسه‌ی بلوط" style="object-position:60% 50%"><i class="lg lg-full l2" style="top:150px;width:130px"></i><span class="rule-tag" style="right:24px;bottom:90px">روی بخش روشن: گردویی</span></div>
+  </div>
+  <div class="eb" style="color:var(--cream)"><b>12</b>Logo on Photography</div>
+</div></section>
+
+<!-- 12 LASER -->
+<section class="slide" id="s13" aria-label="حک لیزری" style="background:var(--paper)"><div class="cv">
+  <div class="laser-ph"><img src="assets/photos/board-engraved.jpg" alt="تخته‌ی سرو گردو با حک لیزری نشانه و نام لاتین مهرآچوب"><div class="loupe" aria-hidden="true"><img src="assets/photos/board-engraved.jpg" alt=""></div><div class="loupe-cap">DETAIL · 55 MM</div></div>
+  <div class="eb" style="left:1060px"><b>13</b>Laser Engraving</div>
+  <div class="laser-spec">
+    <h2>حک لیزری</h2>
+    <div class="place">
+      <figure><svg viewBox="0 0 120 96" aria-hidden="true"><path d="M34 92V40a26 26 0 0 1 52 0v52z" fill="#EFE4D3" stroke="#61351C" stroke-width="5"/><rect x="66" y="74" width="10" height="10" fill="#B0491F" transform="rotate(45 71 79)"/></svg><b>پشت آینه</b><span>گوشه‌ی پایین قاب</span></figure>
+      <figure><svg viewBox="0 0 120 96" aria-hidden="true"><circle cx="60" cy="48" r="38" fill="#EFE4D3" stroke="#61351C" stroke-width="5"/><circle cx="60" cy="48" r="28" fill="none" stroke="#C9B59A" stroke-width="2"/><rect x="55" y="43" width="10" height="10" fill="#B0491F" transform="rotate(45 60 48)"/></svg><b>ماگ و ظروف</b><span>کفِ زیر محصول</span></figure>
+      <figure><svg viewBox="0 0 120 96" aria-hidden="true"><rect x="22" y="22" width="76" height="70" rx="6" fill="#EFE4D3" stroke="#61351C" stroke-width="5"/><rect x="50" y="4" width="20" height="20" rx="8" fill="#EFE4D3" stroke="#61351C" stroke-width="5"/><rect x="78" y="72" width="10" height="10" fill="#B0491F" transform="rotate(45 83 77)"/></svg><b>محصولات تخت</b><span>گوشه‌ی کناری تخته</span></figure>
+    </div>
+    <table class="spec">
+      <tr><th>محتوا</th><td>فقط نشانه و <span class="en">MEHRACHOOB</span> با خطوط کناری. بدون فارسی.</td></tr>
+      <tr><th>اندازه</th><td>پشت آینه <span class="en">60 mm</span> · گوشه‌ی تخته <span class="en">50–60 mm</span> · کف ماگ و ظرف <span class="en">25–35 mm</span>، فقط نشانه.</td></tr>
+      <tr><th>فاصله</th><td><span class="en">15 mm</span> از لبه‌ها؛ هم‌راستا با لبه‌ی محصول.</td></tr>
+      <tr><th>عمق و فایل</th><td><span class="en">0.2–0.4 mm</span>، بدون رنگ داخل حک؛ وکتور تک‌رنگ.</td></tr>
+    </table>
+  </div>
+  <div class="ft" style="left:1060px"><span>Mehrachoob — v01</span><span>13</span></div>
+</div></section>
+
+<!-- 13 CNC -->
+<section class="slide cnc" id="s14" aria-label="سردر CNC"><div class="cv">
+  <div class="ph"><img src="assets/photos/wall.jpg" alt="لوگوی مهرآچوب با حروف چوبی برجسته روی دیوار کرم"></div>
+  <div class="panel on-dark">
+    <div class="eb" style="left:auto;right:64px;top:56px"><b>14</b>CNC Storefront</div>
+    <h2>سردر چوبی CNC</h2>
+    <table class="spec">
+      <tr><th>اجرا</th><td>نشانه و حروف، برش‌خورده و جدا از هم روی دیوار</td></tr>
+      <tr><th>متریال</th><td>گردو یا ترموود، ضخامت <span class="en">30 mm</span></td></tr>
+      <tr><th>رگه‌ها</th><td>فرز <span class="en">3 mm</span> داخل نشانه، لبه‌ها سنباده و روغن</td></tr>
+      <tr><th>نصب</th><td>پایه‌ی پنهان، <span class="en">20 mm</span> فاصله از دیوار برای سایه</td></tr>
+      <tr><th>اندازه</th><td>ارتفاع نشانه <span class="en">60 cm</span> · عرض کل حدود <span class="en">120 cm</span></td></tr>
+      <tr><th>نور</th><td>هاله‌ی گرم <span class="en">3000K</span> پشت حروف یا نور خطی از بالا</td></tr>
+      <tr><th>دیوار</th><td>کاهگل یا گچ کرم مات</td></tr>
+    </table>
+  </div>
+</div></section>
+
+<!-- 14 PALETTE -->
+<section class="slide" id="s15" aria-label="پالت رنگ" style="background:var(--paper)"><div class="cv">
+  <div class="eb"><b>15</b>Color Palette</div>
+  <div class="ttl"><h2>پالت پنج‌رنگ</h2></div>
+  <div class="pal">
+    <div class="pc" style="background:var(--cream);color:var(--walnut-deep)"><span class="nm">کاهگلی</span><span class="e">Kahgel</span><dl><dt>HEX</dt><dd>#F4EFE5</dd><dt>RGB</dt><dd>244 239 229</dd><dt>CMYK</dt><dd>3 5 10 0</dd></dl><span class="r">زمینه، فضای تنفس، بسته‌بندی</span></div>
+    <div class="pc" style="background:var(--walnut);color:var(--cream)"><span class="nm">گردویی</span><span class="e">Walnut</span><dl><dt>HEX</dt><dd>#61351C</dd><dt>RGB</dt><dd>97 53 28</dd><dt>CMYK</dt><dd>30 70 90 40</dd></dl><span class="r">لوگو، تیتر، دکمه‌ی خرید</span></div>
+    <div class="pc" style="background:var(--forest);color:var(--cream)"><span class="nm">جنگلی</span><span class="e">Forest</span><dl><dt>HEX</dt><dd>#354A3E</dd><dt>RGB</dt><dd>53 74 62</dd></dl><span class="r">فوتر، نوار، بخش عمده</span></div>
+    <div class="pc" style="background:var(--sage);color:#22301F"><span class="nm">مریمی</span><span class="e">Sage</span><dl><dt>HEX</dt><dd>#97AD87</dd></dl><span class="r">بنر نرم</span></div>
+    <div class="pc" style="background:var(--terra);color:#fff"><span class="nm">سفالی</span><span class="e">Terra</span><dl><dt>HEX</dt><dd>#B0491F</dd></dl><span class="r">حراج</span></div>
+  </div>
+</div></section>
+
+<!-- 15 COLOR USAGE -->
+<section class="slide" id="s16" aria-label="کاربرد رنگ"><div class="cv">
+  <div class="eb"><b>16</b>Color Usage</div>
+  <div class="ttl"><h2>نسبت و ترکیب رنگ‌ها</h2></div>
+  <div class="ratio">
+    <div style="flex:60;background:var(--paper);color:var(--walnut);outline:1px solid var(--line);outline-offset:-1px"><b>60%</b><span>کاهگلی · زمینه</span></div>
+    <div style="flex:22;background:var(--walnut);color:var(--cream)"><b>22%</b><span>گردویی · لوگو و تیتر</span></div>
+    <div style="flex:10;background:var(--forest);color:var(--cream)"><b>10%</b><span>جنگلی</span></div>
+    <div style="flex:5;background:var(--sage);color:#22301F"><b>5</b></div>
+    <div style="flex:3;background:var(--terra);color:#fff"><b>3</b></div>
+  </div>
+  <div class="pairs-h">ترکیب‌های مجاز متن و زمینه</div>
+  <div class="pairs">
+    <div class="pair" style="background:var(--cream);color:var(--walnut)"><span class="t">متن</span><span class="m"><span class="en">9.0 : 1</span><span>گردویی / کاهگلی</span></span></div>
+    <div class="pair" style="background:var(--walnut);color:var(--cream)"><span class="t">متن</span><span class="m"><span class="en">9.0 : 1</span><span>کاهگلی / گردویی</span></span></div>
+    <div class="pair" style="background:var(--forest);color:var(--cream)"><span class="t">متن</span><span class="m"><span class="en">8.3 : 1</span><span>کاهگلی / جنگلی</span></span></div>
+    <div class="pair" style="background:var(--terra);color:#fff"><span class="t">حراج</span><span class="m"><span class="en">5.5 : 1</span><span>سفید / سفالی</span></span></div>
+    <div class="pair" style="background:var(--cream);color:var(--terra)"><span class="t">٪۲۰−</span><span class="m"><span class="en">4.8 : 1</span><span>سفالی / کاهگلی</span></span></div>
+    <div class="pair" style="background:var(--sage);color:var(--walnut-deep)"><span class="t">تیتر</span><span class="m"><span class="en">5.6 : 1</span><span>فقط درشت</span></span></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>16</span></div>
+</div></section>
+
+<!-- 16 PHOTOGRAPHY -->
+<section class="slide" id="s17" aria-label="جهت عکاسی" style="background:var(--paper)"><div class="cv">
+  <div class="eb"><b>17</b>Photography · inspired by Tikamoon</div>
+  <div class="ttl"><h2>جهت عکاسی</h2></div>
+  <div class="princ">
+    <div class="pr"><div class="pic"><img src="assets/photos/living.jpg" alt="نشیمن واقعی با آینه‌ی چوبی و کنسول" style="object-position:30% 50%"></div><div><span class="k en">A · REAL SPACES</span><h3>فضای واقعی</h3><p>محصول در خانه‌ای که می‌شود در آن زندگی کرد.</p></div></div>
+    <div class="pr"><div class="pic"><img src="assets/photos/shelf.jpg" alt="قفسه با اشیای دکوراتیو چوبی"></div><div><span class="k en">B · CONSIDERED STYLING</span><h3>استایلینگ حساب‌شده</h3><p>هر شیء کنار محصول دلیلی دارد و از آن جلو نمی‌زند.</p></div></div>
+    <div class="pr"><div class="pic"><img src="assets/photos/detail.jpg" alt="نمای نزدیک گوشه‌ی قاب گردو در نور کناری"></div><div><span class="k en">C · HONEST LIGHT</span><h3>متریال و نور صادق</h3><p>رنگ واقعی چوب، نور طبیعی، بدون فیلتر.</p></div></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>17</span></div>
+</div></section>
+
+<!-- 17 PHOTO TYPES -->
+<section class="slide" id="s18" aria-label="انواع عکس"><div class="cv">
+  <div class="eb"><b>18</b>Photo Types</div>
+  <div class="ttl"><h2>چهار نوع عکس</h2></div>
+  <div class="types">
+    <div class="ty"><div class="pic"><img src="assets/photos/mirror-cat.jpg" alt="آینه‌ی طاقی روی زمینه‌ی کرم ساده"><span class="rt">1:1</span></div><div><h3>کاتالوگی</h3><p>زمینه‌ی یکدست کاهگلی، محصول کامل و روبه‌رو.</p></div></div>
+    <div class="ty"><div class="pic"><img src="assets/photos/hallway.jpg" alt="آینه در ورودی خانه"><span class="rt">4:5</span></div><div><h3>لایف‌استایل</h3><p>فضای واقعی با نور پنجره؛ محصول یک‌سوم کادر.</p></div></div>
+    <div class="ty"><div class="pic"><img src="assets/photos/craft.jpg" alt="سنباده‌کاری دستی قاب آینه"><span class="rt">4:5</span></div><div><h3>جزئیات و ساخت</h3><p>رگه، اتصال، پرداخت و دست سازنده؛ از نزدیک.</p></div></div>
+    <div class="ty"><div class="pic"><img src="assets/photos/mirror-hands.jpg" alt="تنظیم آینه‌ی گرد روی دیوار"><span class="rt">4:5</span></div><div><h3>کاربردی</h3><p>محصول در حال استفاده؛ مقیاس و کارکرد.</p></div></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>18</span></div>
+</div></section>
+
+<!-- 18 ART DIRECTION -->
+<section class="slide" id="s19" aria-label="هدایت هنری" style="background:var(--paper)"><div class="cv">
+  <div class="eb"><b>19</b>Art Direction</div>
+  <div class="ttl"><h2>نور، دکور، زاویه، ادیت</h2></div>
+  <div class="adg">
+    <div class="adc"><span class="k en">LIGHT</span><h3>نور</h3>
+      <svg viewBox="0 0 320 150" role="img" aria-label="نور پنجره از کنار با زاویه‌ی ۴۵ درجه"><rect width="320" height="150" fill="#FBF8F2"/><rect x="18" y="20" width="44" height="82" fill="#E8EEF0" stroke="#61351C" stroke-width="2"/><polygon points="62,24 230,70 230,128 62,102" fill="#F2D9A8" opacity=".6"/><path d="M200 128 V70 a26 26 0 0 1 52 0 V128 Z" fill="#C9D2D6" stroke="#61351C" stroke-width="5"/><line x1="0" y1="130" x2="320" y2="130" stroke="#C9BBA4"/><text x="92" y="143" font-size="11" fill="#6E6A62" font-family="Jost,sans-serif">45° · 5000–5500K</text></svg>
+      <ul><li>نور روز از پنجره‌ی کناری</li><li>بدون فلاش و نور زرد لامپ</li></ul></div>
+    <div class="adc"><span class="k en">STYLING</span><h3>دکور</h3>
+      <div class="props"><span>کتان</span><span>سرامیک مات</span><span>شاخه‌ی خشک</span><span>کتاب ساده</span><span class="x">پلاستیک براق</span><span class="x">گل مصنوعی</span><span class="x">رنگ جیغ</span></div>
+      <ul><li>حداکثر سه شیء همراه</li><li>همه در پالت برند</li><li>هیچ شیئی پررنگ‌تر از محصول</li></ul></div>
+    <div class="adc"><span class="k en">ANGLE</span><h3>زاویه</h3>
+      <svg viewBox="0 0 320 150" role="img" aria-label="سه زاویه‌ی دوربین"><rect width="320" height="150" fill="#FBF8F2"/><line x1="0" y1="132" x2="320" y2="132" stroke="#C9BBA4"/><path d="M150 132 V84 a20 20 0 0 1 40 0 V132 Z" fill="#C9D2D6" stroke="#61351C" stroke-width="4"/><g fill="#343631"><rect x="34" y="80" width="22" height="14"/><rect x="70" y="30" width="22" height="14" transform="rotate(30 81 37)"/><rect x="159" y="6" width="22" height="14"/></g><g stroke="#B0491F" stroke-dasharray="3 3" fill="none"><line x1="56" y1="87" x2="150" y2="98"/><line x1="90" y1="44" x2="155" y2="82"/><line x1="170" y1="20" x2="170" y2="60"/></g><g font-size="10" fill="#6E6A62" font-family="Jost,sans-serif"><text x="14" y="112">0°</text><text x="44" y="22">30°</text><text x="196" y="16">90°</text></g></svg>
+      <ul><li>هم‌تراز برای آینه</li><li>سه‌رخ ۳۰ درجه برای عمق قاب</li><li>از بالا فقط برای اشیای تخت</li></ul></div>
+    <div class="adc"><span class="k en">EDIT</span><h3>ادیت</h3>
+      <table class="preset"><tr><td>تراز سفیدی</td><td>5200K</td></tr><tr><td>کنتراست</td><td>−10</td></tr><tr><td>هایلایت / سایه</td><td>−20 / +15</td></tr><tr><td>اشباع</td><td>−5</td></tr><tr><td>وینیت</td><td>0</td></tr></table>
+      <ul><li>رنگ چوب همان رنگ واقعی</li></ul></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>19</span></div>
+</div></section>
+
+<!-- 19 TYPOGRAPHY -->
+<section class="slide" id="s20" aria-label="تایپوگرافی"><div class="cv">
+  <div class="eb"><b>20</b>Typography</div>
+  <div class="ttl"><h2>تایپوگرافی</h2></div>
+  <div class="tyg">
+    <div><div class="big" style="font-family:var(--fh);font-weight:800">چوب</div><h3>تیتر · Estedad Bold</h3><div class="w" style="font-family:var(--fh)"><span style="font-weight:600">۶۰۰</span><span style="font-weight:700">۷۰۰</span><span style="font-weight:800">۸۰۰</span></div><p class="gl">بولد و هندسی، هم‌خانواده‌ی «پیدا»؛ فقط برای تیتر.</p></div>
+    <div><div class="big" style="font-family:'Vazirmatn';font-weight:400;font-size:150px">متن</div><h3>متن · Vazirmatn</h3><div class="w" style="font-family:'Vazirmatn'"><span style="font-weight:300">۳۰۰</span><span style="font-weight:400">۴۰۰</span><span style="font-weight:500">۵۰۰</span></div><p class="gl">خوانا در اندازه‌ی کوچک؛ برای متن، کپشن و فرم.</p><p class="gl en" style="margin-top:22px;text-align:right">Latin · Jost 300–500</p></div>
+    <div class="ts">
+      <div><span class="k">56 / 800</span><span class="s" style="font-family:var(--fh);font-size:50px;font-weight:800">خانه‌ای از چوب</span></div>
+      <div><span class="k">40 / 700</span><span class="s" style="font-family:var(--fh);font-size:36px;font-weight:700">آینه‌های طاقی</span></div>
+      <div><span class="k">26 / 700</span><span class="s" style="font-family:var(--fh);font-size:26px;font-weight:700">مشخصات و ابعاد</span></div>
+      <div><span class="k">17 / 400</span><span class="s" style="font-size:17px;color:var(--ink)">قاب از چوب گردوی طبیعی با روغن گیاهی</span></div>
+      <div><span class="k">14 / 600</span><span class="s" style="font-size:14px;font-weight:600;color:var(--terra)">ارسال رایگان · موجود</span></div>
+      <div><span class="k">12 / +0.32em</span><span class="s en" style="font-size:12px;letter-spacing:.2em">MEHRACHOOB · CRAFTED FOR LIVING</span></div>
+    </div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>20</span></div>
+</div></section>
+
+<!-- 20 GRAPHIC LANGUAGE -->
+<section class="slide on-dark" id="s21" aria-label="زبان گرافیکی" style="background:var(--forest-deep)"><div class="cv">
+  <div class="eb"><b>21</b>Graphic Language</div>
+  <div class="ttl"><h2 style="color:var(--cream)">زبان گرافیکی</h2></div>
+  <div class="gfx">
+    <div class="gf"><div class="tile"><svg id="grain-svg" viewBox="0 0 300 225" preserveAspectRatio="none" aria-hidden="true"></svg></div><div><h3>رگه‌ی چوب</h3><p>از موج‌های بالای قاب؛ برای پس‌زمینه و کاغذ کادو.</p></div></div>
+    <div class="gf"><div class="tile"><div class="archs"><i style="width:90px;height:150px"></i><i style="width:130px;height:210px;background:var(--sage);border-color:var(--sage)"></i><i style="width:90px;height:150px"></i></div></div><div><h3>قاب آینه</h3><p>قاب عکس و بنر با بالای نیم‌دایره؛ یک یا دو بار در هر صفحه.</p></div></div>
+    <div class="gf"><div class="tile" style="gap:44px;align-content:center"><span class="wd" style="--d:22px"><i></i><i class="mid"></i><i></i></span><div class="divd"><span>MEHRACHOOB</span></div></div><div><h3>نقطه‌های چوب و خط</h3><p>سه لوزیِ هم‌ردیف از نقطه‌های «چ»، با لوزی میانیِ سفالی؛ همراه با خطوط دوسویه‌ی نام لاتین.</p></div></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>21</span></div>
+</div></section>
+
+<!-- 21 WEBSITE -->
+<section class="slide web" id="s22" aria-label="وب‌سایت"><div class="cv">
+  <div class="browser">
+    <div class="chrome"><i></i><i></i><i></i><span>mehrachoob.com</span></div>
+    <div class="site">
+      <div class="announce">مبلمان و لوازم چوب طبیعی · ارسال به سراسر ایران</div>
+      <div class="hero"><img src="assets/photos/kitchen.jpg" alt="صفحه‌ی اول وب‌سایت با عکس ظروف چوبی در آشپزخانه"></div>
+      <div class="hdr">
+        <div class="lockup"><i class="lg lg-mark"></i><i class="lg lg-word"></i></div>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>جستجوی محصول…</div>
+        <div class="icons"><span>فروشگاه ما</span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>سبد</span></div>
+      </div>
+      <div class="nav"><span>آینه</span><span>پذیرایی</span><span>آشپزخانه</span><span>دکور</span><span>هدیه</span><span>جدید</span><span class="pill">حراج</span><span>درباره‌ی ما</span><span>عمده‌فروشی</span></div>
+      <div class="dots"><i></i></div>
+      <div class="copy"><h4>ساخته‌شده برای زندگی</h4><div class="en">Crafted for Living</div></div>
+      <div class="cta">مشاهده‌ی مجموعه</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 22 INSTAGRAM -->
+<section class="slide ig" id="s23" aria-label="اینستاگرام"><div class="cv">
+  <div class="phone"><div class="scr">
+    <div class="island"></div>
+    <div class="sb"><span>9:41</span><span class="r"><i style="width:17px;height:11px"></i><i style="width:15px;height:11px;border-radius:50%"></i><i style="width:25px;height:12px;border-radius:3px"></i></span></div>
+    <div class="ighd"><b>mehrachoob <svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 9l6 6 6-6"/></svg></b><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></div>
+    <div class="igprof"><div class="av"><div><i class="lg lg-mark"></i></div></div><div class="stats"><div><b>128</b><span>posts</span></div><div><b>12.4K</b><span>followers</span></div><div><b>86</b><span>following</span></div></div></div>
+    <div class="bio"><div class="nm">مهرآچوب | Mehrachoob</div><div class="cat">Home decor</div><div class="fa">آینه و اکسسوری چوبی برای خانه‌ی مدرن</div><div class="fa">ساخت دست، از چوب طبیعی گردو</div><div class="fa">خرید تکی و عمده · ارسال به سراسر ایران</div><div class="ln">mehrachoob.com</div></div>
+    <div class="btns"><span class="f">Follow</span><span>Message</span><span>Contact</span></div>
+    <div class="igtabs"><div><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></div><div><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 9l5 3-5 3z"/></svg></div><div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M7 20c1-3 3-4 5-4s4 1 5 4"/></svg></div></div>
+    <div class="iggrid tiles">
+      <div class="tl" style="background:var(--walnut);color:var(--cream)"><i class="lg lg-mark"></i><b>کالکشن جدید</b><small class="en">NEW IN</small></div>
+      <div class="tl" style="background:var(--cream);color:var(--walnut-deep)"><svg class="grain-mini" viewBox="0 0 200 250" preserveAspectRatio="none" aria-hidden="true"></svg><b>گرمای چوب،<br>در خانه‌ی مدرن</b></div>
+      <div class="tl" style="background:var(--forest);color:var(--cream)"><span class="mir"></span><small>آینه‌ی طاقی</small></div>
+      <div class="tl" style="background:var(--sage);color:#22301F"><b class="big">۵</b><b>نکته برای<br>نگهداری چوب</b></div>
+      <div class="tl" style="background:var(--paper);color:var(--walnut)"><i class="lg lg-mark xl"></i></div>
+      <div class="tl" style="background:var(--terra);color:#fff"><b class="big">٪۲۰</b><small>حراج زمستانه</small></div>
+      <div class="tl" style="background:var(--forest-deep);color:var(--cream)"><span class="wd" aria-hidden="true"><i></i><i class="mid"></i><i></i></span><b>سفارش عمده</b></div>
+      <div class="tl" style="background:var(--cream);color:var(--walnut-deep)"><span class="mir sm"></span><small class="en">60 × 90 CM</small></div>
+      <div class="tl" style="background:var(--walnut-deep);color:var(--cream)"><b>ساخته‌شده<br>برای زندگی</b><small class="en">CRAFTED FOR LIVING</small></div>
+    </div>
+    <div class="ignav"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 9l5 3-5 3z"/></svg><span class="me"></span></div>
+  </div></div>
+  <div class="eb" style="left:620px"><b>23</b>Instagram</div>
+  <div class="ig-side">
+    <h2>اینستاگرام</h2>
+    <div class="posts">
+      <figure class="post"><div class="pimg ds" style="background:var(--cream)"><span class="mir lg2"></span><div class="pc-t"><span class="en">NEW</span><b>آینه‌ی طاقی گردو</b><small>۶۰ × ۹۰ سانتی‌متر</small></div></div><figcaption>معرفی محصول</figcaption></figure>
+      <figure class="post"><div class="pimg ds" style="background:var(--sage);color:#22301F"><span class="en step">01 / 05</span><b class="tip">آینه را دور از<br>آفتاب مستقیم<br>نصب کنید.</b><span class="wd" style="--d:9px;color:#3C4F33" aria-hidden="true"><i></i><i class="mid"></i><i></i></span></div><figcaption>اسلاید آموزشی</figcaption></figure>
+      <figure class="post"><div class="pimg ds" style="background:var(--forest);color:var(--cream)"><i class="lg lg-mark"></i><b class="tip">سفارش عمده</b><small>برای کافه‌ها و فروشگاه‌ها</small><span class="cta">قیمت پلکانی</span></div><figcaption>عمده‌فروشی</figcaption></figure>
+    </div>
+    <div class="ig-pal"><span style="background:var(--cream)"></span><span style="background:var(--walnut)"></span><span style="background:var(--forest)"></span><span style="background:var(--sage)"></span><span style="background:var(--terra)"></span><em>پالت پنج‌رنگ در فید؛ کاهگلی و گردویی غالب، سفالی فقط برای حراج.</em></div>
+    <p class="ig-rule">ریتم فید: محصول، آموزش، برند، عمده؛ به‌نوبت. جنس، ابعاد و قیمت در کپشن.</p>
+  </div>
+  <div class="ft" style="left:620px"><span>Mehrachoob — Brand Book v01</span><span>23</span></div>
+</div></section>
+
+<!-- 23 PACKAGING -->
+<section class="slide" id="s24" aria-label="بسته‌بندی" style="background:var(--paper)"><div class="cv">
+  <div class="eb"><b>24</b>Packaging</div>
+  <div class="ttl"><h2>بسته‌بندی</h2></div>
+  <div class="packg">
+    <div class="pk"><div class="art kraft"><div class="tape"><i class="lg lg-mark"></i><i class="lg lg-mark"></i><i class="lg lg-mark"></i></div><div class="stamp"><i class="lg lg-eng"></i></div></div><div><h3>جعبه و چسب</h3><p>کرافت بی‌چاپ، مُهر جوهری نشانه و نام لاتین، چسب نواری گردویی.</p></div></div>
+    <div class="pk"><div class="art" style="background:var(--cream)"><div class="seal"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sp" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"/></defs><text font-family="Jost,sans-serif" font-size="7.2" letter-spacing="3" fill="#F4EFE5"><textPath href="#sp">MEHRACHOOB · CRAFTED FOR LIVING · </textPath></text></svg><i class="lg lg-mark"></i></div></div><div><h3>برچسب گرد</h3><p>قطر <span class="en">50 mm</span>؛ روی درز جعبه یا کاغذ کادو.</p></div></div>
+    <div class="pk"><div class="art" style="background:var(--forest)"><div class="cards"><div class="bc f"><i class="lg lg-full"></i></div><div class="bc b"><b style="color:var(--walnut)">راهنمای نگهداری چوب</b><span style="color:var(--muted)">دور از آفتاب مستقیم · هر شش ماه روغن</span></div></div></div><div><h3>کارت داخل بسته</h3><p><span class="en">85×55 mm</span>، دورو؛ با راهنمای نگهداری.</p></div></div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>24</span></div>
+</div></section>
+
+<!-- 24 GOVERNANCE -->
+<section class="slide" id="s25" aria-label="بایدها و نبایدها"><div class="cv">
+  <div class="eb"><b>25</b>Do &amp; Don't</div>
+  <div class="ttl"><h2>بایدها و نبایدها</h2></div>
+  <div class="dog">
+    <div class="dd y" style="background:var(--cream)"><i class="lg lg-full"></i><div class="c"><i>✓</i>فایل اصلی، رنگ مجاز</div></div>
+    <div class="dd n"><i class="lg lg-full" style="transform:scaleX(1.5)"></i><div class="c"><i>✕</i>کشیدن</div></div>
+    <div class="dd n"><i class="lg lg-full" style="transform:rotate(-14deg)"></i><div class="c"><i>✕</i>چرخاندن</div></div>
+    <div class="dd n"><i class="lg lg-full" style="color:#2C6FD6"></i><div class="c"><i>✕</i>رنگ خارج از پالت</div></div>
+    <div class="dd n"><div style="width:62px;filter:drop-shadow(5px 7px 3px rgba(0,0,0,.45))"><i class="lg lg-full" style="width:100%;color:var(--walnut)"></i></div><div class="c"><i>✕</i>سایه و افکت</div></div>
+    <div class="dd n" style="background:repeating-linear-gradient(60deg,#C59E6E 0 10px,#6B8F5E 10px 20px,#E8D7B8 20px 30px)"><i class="lg lg-full"></i><div class="c" style="background:rgba(255,255,255,.85);padding:2px 6px"><i>✕</i>زمینه‌ی شلوغ</div></div>
+    <div class="dd n"><span style="font-size:30px;font-weight:800;color:var(--walnut);font-family:Tahoma,sans-serif">مهرآچوب</span><div class="c"><i>✕</i>بازنویسی با فونت</div></div>
+    <div class="dd n"><div style="display:flex;flex-direction:column;align-items:center;width:62px"><i class="lg lg-mark" style="width:100%;color:var(--forest)"></i><i class="lg lg-word" style="width:130%;color:var(--terra)"></i></div><div class="c"><i>✕</i>دو رنگ کردن اجزا</div></div>
+  </div>
+  <div class="chk">
+    <div>لوگو از فایل اصلی، با حریم <span class="en">2x</span></div>
+    <div>رنگ‌ها فقط از پالت، با نسبت درست</div>
+    <div>عکس واقعی با رنگ واقعی چوب</div>
+    <div>قیمت‌ها با تأیید کارفرما</div>
+  </div>
+  <div class="ft"><span>Mehrachoob — Brand Book v01</span><span>25</span></div>
+</div></section>
+
+<!-- 25 CLOSING -->
+<section class="slide closing" id="s26" aria-label="پایان"><div class="cv">
+  <div class="ph"><img src="assets/photos/closing.jpg" alt=""></div><div class="shade"></div>
+  <div class="c"><i class="lg lg-full"></i><span class="wd" aria-hidden="true"><i></i><i class="mid"></i><i></i></span><div class="en">Crafted for Living</div></div>
+  <div class="ft" style="color:rgba(244,239,229,.75)"><span>Brand Book</span><span>v01 — 05/09</span></div>
+</div></section>
+
+</main>
+
+<nav class="dnav" aria-label="ناوبری اسلایدها"><button type="button" id="prev" aria-label="اسلاید قبلی"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><span id="count">01 / 26</span><button type="button" id="next" aria-label="اسلاید بعدی"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></nav>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var only=/[?&]only=(\d+)/.exec(location.search); if(only){slides.forEach(function(x,i){if(i!=only[1]-1)x.hidden=true});document.querySelector('.dnav').hidden=true}
+  function fit(){var v=slides.filter(function(x){return !x.hidden})[0]||slides[0];var w=v.clientWidth; if(w)document.documentElement.style.setProperty('--k',(w/1600).toFixed(5));}
+  fit(); window.addEventListener('resize',fit);
+  function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  document.querySelectorAll('.grain-mini').forEach(function(sv,j){var R2=rng(9+j),o2='';for(var i2=0;i2<18;i2++){var y2=(i2+.5)*250/18,a2=250/18*(.7+R2()*.8),p2=R2()*6,d2='M0 '+y2.toFixed(1);for(var x2=0;x2<=200;x2+=10){d2+=' L'+x2+' '+(y2+a2*Math.sin(x2/200*Math.PI*2.2+p2+i2*.25)).toFixed(1)}o2+='<path d="'+d2+'" fill="none" stroke="#61351C" stroke-opacity=".14" stroke-width="'+(0.8+R2()*2.4).toFixed(2)+'"/>'}sv.innerHTML=o2});
+  var g=document.getElementById('grain-svg');
+  if(g){var R=rng(5),o='',W=300,H=225,n=16;for(var i=0;i<n;i++){var y=(i+.5)*H/n,a=H/n*(.7+R()*.8),ph=R()*6,d='M0 '+y.toFixed(1);for(var x=0;x<=W;x+=10){d+=' L'+x+' '+(y+a*Math.sin(x/W*Math.PI*2.2+ph+i*.25)+a*.3*Math.sin(x/W*Math.PI*6+ph)).toFixed(1)}o+='<path d="'+d+'" fill="none" stroke="#61351C" stroke-width="'+(0.8+R()*2.6).toFixed(2)+'" stroke-linecap="round"/>'}g.innerHTML=o}
+  var cur=0,count=document.getElementById('count');
+  function pad(n){return(n<10?'0':'')+n}
+  function show(){count.textContent=pad(cur+1)+' / '+slides.length}
+  function go(i){cur=Math.max(0,Math.min(slides.length-1,i));slides[cur].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});show()}
+  document.getElementById('next').onclick=function(){go(cur+1)};
+  document.getElementById('prev').onclick=function(){go(cur-1)};
+  document.addEventListener('keydown',function(e){
+    if(['ArrowDown','ArrowLeft','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();go(cur+1)}
+    else if(['ArrowUp','ArrowRight','PageUp'].indexOf(e.key)>-1){e.preventDefault();go(cur-1)}
+  });
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){cur=slides.indexOf(en.target);show()}})},{threshold:.6});slides.forEach(function(s){io.observe(s)})}
+  function hash(){var m=/^#s(\d+)$/.exec(location.hash);if(m){var i=+m[1]-1;if(slides[i]){cur=i;slides[i].scrollIntoView({block:'center'});show()}}}
+  window.addEventListener('hashchange',hash); hash();
+})();
+</script>

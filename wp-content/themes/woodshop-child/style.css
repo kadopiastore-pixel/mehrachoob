@@ -393,6 +393,9 @@ input[type="button"],
 .transparent .header-main .icon-search,
 .transparent .cart-icon strong { color: #fff; border-color: #fff; }
 
+/* Brand logo: cream version while the header is transparent over the hero. */
+.header.transparent .header-wrapper:not(.stuck) .header-logo { display: none !important; }
+.header.transparent .header-wrapper:not(.stuck) .header-logo-dark { display: block !important; }
 @keyframes mw-kenburns {
 	from { transform: scale(1) translate3d(0, 0, 0); }
 	to { transform: scale(1.12) translate3d(-2%, -1%, 0); }
@@ -556,4 +559,105 @@ textarea {
 body.flatsomeplus-myaccount .plus_myaccount_loaded,
 body.flatsomeplus-myaccount .plus_myaccount_loaded *:not(i):not([class*="icon"]):not([class*="fa-"]) {
 	font-family: Estedad, Tahoma, sans-serif !important;
+}
+
+/* ---------- Header and hero, reference tikamoon.co.uk (owner, 1405/09/05) ----------
+ * Black top bar; transparent header over a full-screen hero; rounded frosted
+ * search bar; the header turns solid (dark text, walnut logo) on hover. The hero
+ * moves like Tikamoon's video: a slow zoom plus drifting leaf shadows.
+ */
+.header-top { background-color: #0e0905 !important; }
+.header-top .html_topbar_left, .header-top .nav > li { font-size: 14px; }
+
+.header.transparent .header-wrapper { transition: background-color .35s ease; }
+.header.transparent .header-wrapper:not(.stuck) .header-main,
+.header.transparent .header-wrapper:not(.stuck) .header-bottom { background: transparent !important; border-color: transparent; }
+
+/* Search bar: rounded and matte. */
+.header-main .searchform .search-field {
+	height: 44px;
+	border: 0 !important;
+	border-radius: 8px !important;
+	box-shadow: none !important;
+	background: #f2ede6;
+	color: var(--mw-ink);
+	padding-inline-start: 18px;
+}
+.header-main .searchform .button.icon { background: transparent !important; border: 0; box-shadow: none; }
+.header.transparent .header-wrapper:not(.stuck) .header-main .searchform .search-field {
+	background: rgba(245, 245, 245, 0.2) !important;
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+	color: #fff;
+}
+
+/* "Our store" link with a Lucide map-pin. */
+.mw-loc { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; white-space: nowrap; color: var(--mw-ink); }
+.mw-pin {
+	width: 20px;
+	height: 20px;
+	flex: none;
+	background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.header.transparent .header-wrapper:not(.stuck) .mw-loc,
+.header.transparent .header-wrapper:not(.stuck) .header-main .nav > li > a { color: #fff; }
+
+/* Hover: the transparent header turns solid, as on Tikamoon. */
+.header.transparent .header-wrapper:not(.stuck):hover { background-color: #fff; }
+.header.transparent .header-wrapper:not(.stuck):hover .header-main .nav > li > a,
+.header.transparent .header-wrapper:not(.stuck):hover .header-bottom .nav > li > a,
+.header.transparent .header-wrapper:not(.stuck):hover .mw-loc,
+.header.transparent .header-wrapper:not(.stuck):hover .icon-search,
+.header.transparent .header-wrapper:not(.stuck):hover .cart-icon strong { color: var(--mw-ink) !important; border-color: var(--mw-ink); }
+.header.transparent .header-wrapper:not(.stuck):hover .header-main .searchform .search-field { background: #f2ede6 !important; color: var(--mw-ink); }
+.header.transparent .header-wrapper:not(.stuck):hover .header-main .searchform .search-field::placeholder { color: var(--mw-muted); }
+.header.transparent .header-wrapper:not(.stuck):hover .header-logo { display: block !important; }
+.header.transparent .header-wrapper:not(.stuck):hover .header-logo-dark { display: none !important; }
+.header.transparent .header-wrapper:not(.stuck):hover .header-divider { border-color: var(--mw-line); }
+
+/* Hero, as on the brand book's website page. */
+.mw-hero-tk .text-box h1.mw-hero-title { font-size: clamp(2.1rem, 4.4vw, 4.3rem); font-weight: 400; line-height: 1.25; color: #fff; margin: 0 0 14px; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.25); }
+.mw-hero-tk .mw-hero-sub { font-size: 1.05rem; letter-spacing: 0.42em; text-transform: uppercase; color: #fff; margin: 0; direction: ltr; }
+.mw-hero-tk .button.mw-hero-btn {
+	background: #0e0905 !important;
+	color: #f4efe5 !important;
+	border: 0;
+	border-radius: 8px !important;
+	min-height: 54px;
+	line-height: 54px;
+	padding: 0 34px;
+	font-size: 1.05rem;
+	box-shadow: none;
+}
+.mw-hero-tk .button.mw-hero-btn:hover { background: #3e2212 !important; }
+
+/* Motion: slow zoom plus drifting leaf shadows (in place of Tikamoon's video). */
+.mw-hero-tk .banner-bg { overflow: hidden; }
+.mw-hero-tk .banner-bg img { animation: mw-hero-breathe 26s ease-in-out infinite alternate !important; transform-origin: 40% 60%; }
+.mw-hero-tk .banner-bg::after {
+	content: "";
+	position: absolute;
+	inset: -8%;
+	z-index: 1;
+	pointer-events: none;
+	background: url("/wp-content/uploads/2026/11/mehrachoob-hero-shadow.png") 70% 30% / cover no-repeat;
+	mix-blend-mode: multiply;
+	opacity: 0.5;
+	animation: mw-hero-leaves 7s ease-in-out infinite alternate;
+	will-change: transform;
+}
+@keyframes mw-hero-breathe {
+	from { transform: scale(1); }
+	to { transform: scale(1.06); }
+}
+@keyframes mw-hero-leaves {
+	0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+	50% { transform: translate3d(-1.4%, 0.8%, 0) rotate(0.7deg); }
+	100% { transform: translate3d(0.9%, -0.6%, 0) rotate(-0.5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.mw-hero-tk .banner-bg img,
+	.mw-hero-tk .banner-bg::after { animation: none !important; }
 }
