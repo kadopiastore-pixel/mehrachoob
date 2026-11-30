@@ -3,7 +3,7 @@ Theme Name:  Mehra Wood (Flatsome child)
 Theme URI:   https://mehrachoob.com
 Description: Child theme for Mehra Wood. Visual changes only — business logic lives in the woodshop-core plugin (PRD §2.4).
 Template:    flatsome
-Version:     0.16.17
+Version:     0.16.18
 Text Domain: woodshop-child
 */
 
@@ -1170,6 +1170,7 @@ body,
 .mw-footer--dark .mw-links a { color: rgba(244, 239, 229, 0.82); transition: color 0.2s ease; }
 .mw-footer--dark .mw-links a:hover { color: #fff; }
 .mw-footer--dark .mw-enamad { border-color: rgba(244, 239, 229, 0.3); color: rgba(244, 239, 229, 0.6); }
+.mw-enamad:empty { display: none; }
 .mw-footer__mark { display: block; height: 48px; aspect-ratio: 700 / 199; margin-bottom: 24px; background-color: var(--mw-kahgel); -webkit-mask: var(--mw-wordmark) right center / contain no-repeat; mask: var(--mw-wordmark) right center / contain no-repeat; }
 .footer-wrapper .absolute-footer { background: #0e0905 !important; border-top: 1px solid rgba(244, 239, 229, 0.08); }
 

@@ -497,6 +497,7 @@ html .mw-newin__cta:hover { color: var(--mw-ink); transform: translateY(-2px); b
 html .mw-reels__head { margin: 0 auto 32px; text-align: center; }
 html .mw-reels__eyebrow { display: block; margin-bottom: 6px; font-size: 0.85rem; font-weight: 600; color: var(--mw-terracotta); }
 html .mw-reels__title { margin: 0; font-size: 2rem; font-weight: 700; line-height: 1.35; color: var(--mw-ink); }
+html .mw-reels__lead { max-width: 560px; margin: 16px auto 0; font-size: 0.95rem; line-height: 1.9; color: var(--mw-muted); }
 html .mw-reels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
 html .mw-reel { margin: 0; }
 html .mw-reel__media { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 16px; background: var(--mw-studio, #eeeae4); }

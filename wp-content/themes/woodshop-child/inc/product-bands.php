@@ -346,6 +346,7 @@ function mw_reels_shortcode( $atts ): string {
 		array(
 			'eyebrow' => __( 'از نزدیک', 'woodshop-child' ),
 			'title'   => __( 'همان‌طور که به دستتان می‌رسد', 'woodshop-child' ),
+			'lead'    => __( 'رگه‌ی چوب، لبه‌ها و رنگ هر محصول را از نزدیک نشان می‌دهیم تا پیش از سفارش بدانید چه چیزی به خانه‌تان می‌آید.', 'woodshop-child' ),
 			'items'   => '474:475:433;476:477:450;478:479:395;480:481:423',
 			'link'    => '/shop/',
 			'ref'     => '1',
@@ -387,11 +388,12 @@ function mw_reels_shortcode( $atts ): string {
 	}
 	$link = mw_home_link( (string) $atts['link'] );
 	return sprintf(
-		'<div class="container mw-reels-wrap"><header class="mw-reels__head"><span class="mw-reels__eyebrow">%1$s</span><h2 class="mw-reels__title">%2$s</h2></header><div class="mw-reels__rail"><ul class="mw-reels">%3$s</ul></div>%4$s</div>',
+		'<div class="container mw-reels-wrap"><header class="mw-reels__head"><span class="mw-reels__eyebrow">%1$s</span><h2 class="mw-reels__title">%2$s</h2>%5$s</header><div class="mw-reels__rail"><ul class="mw-reels">%3$s</ul></div>%4$s</div>',
 		esc_html( $atts['eyebrow'] ),
 		esc_html( $atts['title'] ),
 		$cards,
-		$link ? sprintf( '<div class="mw-reels__more"><a class="mw-reels__cta" href="%1$s">%2$s</a></div>', esc_url( $link ), esc_html__( 'دیدن همه‌ی محصولات', 'woodshop-child' ) ) : ''
+		$link ? sprintf( '<div class="mw-reels__more"><a class="mw-reels__cta" href="%1$s">%2$s</a></div>', esc_url( $link ), esc_html__( 'دیدن همه‌ی محصولات', 'woodshop-child' ) ) : '',
+		'' !== $atts['lead'] ? sprintf( '<p class="mw-reels__lead">%s</p>', esc_html( $atts['lead'] ) ) : ''
 	);
 }
 add_shortcode( 'mw_reels', 'mw_reels_shortcode' );
