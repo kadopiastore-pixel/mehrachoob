@@ -1,0 +1,174 @@
+/* Homepage collections section ([mw_collections]). RTL: images on the
+   right (start), names on the left; the next image peeks in from the left. */
+
+.mw-coll {
+	--mw-coll-bg: #b2907f;              /* primary.600 */
+	--mw-coll-ink: #ffffff;
+	--mw-coll-ink-dim: rgba(255, 255, 255, 0.55);
+	--mw-coll-gap: 14px;
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	align-items: center;
+	gap: clamp(24px, 4vw, 64px);
+	padding: clamp(24px, 3vw, 44px);
+	background: var(--mw-coll-bg);
+	color: var(--mw-coll-ink);
+}
+
+/* Image strip */
+.mw-coll__media {
+	min-width: 0;
+}
+
+.mw-coll__track {
+	display: flex;
+	gap: var(--mw-coll-gap);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+.mw-coll__track::-webkit-scrollbar {
+	display: none;
+}
+
+.mw-coll__slide {
+	position: relative;
+	flex: 0 0 78%;
+	aspect-ratio: 1 / 1;
+	overflow: hidden;
+	scroll-snap-align: start;
+	background: rgba(0, 0, 0, 0.12);
+}
+
+.mw-coll__slide img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.6s ease;
+}
+
+.mw-coll__slide:hover img {
+	transform: scale(1.03);
+}
+
+/* Big vertical label along the start (right) edge of every image. */
+.mw-coll__stamp {
+	position: absolute;
+	/* Physical sides: logical ones follow the vertical writing mode here. */
+	top: 0;
+	bottom: 0;
+	right: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding-inline: 0.12em;
+	writing-mode: vertical-rl;
+	font-size: clamp(36px, 4.6vw, 76px);
+	font-weight: 300;
+	line-height: 1;
+	white-space: nowrap;
+	color: #fff;
+	text-shadow: 0 1px 18px rgba(0, 0, 0, 0.25);
+	pointer-events: none;
+}
+
+[dir="ltr"] .mw-coll__stamp {
+	right: auto;
+	left: 0;
+}
+
+/* Names */
+.mw-coll__list {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.1em;
+	min-width: 0;
+}
+
+.mw-coll__link {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.4em;
+	padding-block: 0.08em;
+	font-size: clamp(30px, 3.6vw, 56px);
+	font-weight: 300;
+	line-height: 1.35;
+	color: var(--mw-coll-ink-dim);
+	text-decoration: none;
+	transition: color 0.25s ease;
+}
+
+.mw-coll__link:hover,
+.mw-coll__link:focus-visible,
+.mw-coll__link[aria-current="true"] {
+	color: var(--mw-coll-ink);
+}
+
+.mw-coll__link:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 4px;
+}
+
+.mw-coll__soon {
+	font-size: 0.32em;
+	font-weight: 400;
+	letter-spacing: 0;
+	opacity: 0.85;
+}
+
+/* Tablet and phone: names become a swipeable row above the images. */
+@media (max-width: 849px) {
+	.mw-coll {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 18px;
+		padding: 20px 0 24px;
+	}
+
+	.mw-coll__list {
+		order: -1;
+		flex-direction: row;
+		gap: 22px;
+		padding-inline: 20px;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.mw-coll__list::-webkit-scrollbar {
+		display: none;
+	}
+
+	.mw-coll__link {
+		flex: 0 0 auto;
+		font-size: 26px;
+		white-space: nowrap;
+	}
+
+	.mw-coll__track {
+		padding-inline: 20px;
+		scroll-padding-inline: 20px;
+	}
+
+	.mw-coll__slide {
+		flex-basis: 82%;
+	}
+
+	.mw-coll__stamp {
+		font-size: 34px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mw-coll__slide img,
+	.mw-coll__link {
+		transition: none;
+	}
+
+	.mw-coll__slide:hover img {
+		transform: none;
+	}
+}

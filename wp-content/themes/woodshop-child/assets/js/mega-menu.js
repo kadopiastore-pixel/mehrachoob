@@ -81,3 +81,36 @@
 		init();
 	}
 }() );
+
+/* Round 13: on phones the footer link lists fold under their titles. */
+(function () {
+	var phone = window.matchMedia('(max-width: 849px)');
+	document.querySelectorAll('.mw-footer h3').forEach(function (h, i) {
+		var list = h.nextElementSibling;
+		if (!list || !list.classList.contains('mw-links')) { return; }
+		if (!list.id) { list.id = 'mw-fold-' + i; }
+		h.classList.add('mw-fold');
+		h.setAttribute('aria-controls', list.id);
+		function sync() {
+			if (phone.matches) {
+				h.setAttribute('role', 'button');
+				h.setAttribute('tabindex', '0');
+				if (!h.hasAttribute('aria-expanded')) { h.setAttribute('aria-expanded', 'false'); }
+			} else {
+				h.removeAttribute('role');
+				h.removeAttribute('tabindex');
+				h.removeAttribute('aria-expanded');
+			}
+		}
+		function toggle() {
+			if (!phone.matches) { return; }
+			h.setAttribute('aria-expanded', h.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+		}
+		h.addEventListener('click', toggle);
+		h.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+		});
+		if (phone.addEventListener) { phone.addEventListener('change', sync); }
+		sync();
+	});
+})();

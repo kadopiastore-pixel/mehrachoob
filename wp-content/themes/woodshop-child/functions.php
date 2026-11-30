@@ -7,6 +7,18 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/inc/category-visibility.php';
+require_once __DIR__ . '/inc/collections.php';
+require_once __DIR__ . '/inc/worlds.php';
+require_once __DIR__ . '/inc/home-sections.php';
+require_once __DIR__ . '/inc/back-to-top.php';
+require_once __DIR__ . '/inc/product-card.php';
+require_once __DIR__ . '/inc/size-guide.php';
+require_once __DIR__ . '/inc/plp.php';
+require_once __DIR__ . '/inc/round5.php';
+require_once __DIR__ . '/inc/occasions.php';
+require_once __DIR__ . '/inc/product-bands.php';
+
 add_action(
 	'wp_enqueue_scripts',
 	static function () {
@@ -159,91 +171,4 @@ add_filter(
 	20
 );
 
-/**
- * Trimmed, plain-text description for the current view (no shortcodes, no tags).
- */
-function mw_seo_description(): string {
-	$text = '';
-
-	if ( is_front_page() ) {
-		$text = (string) get_bloginfo( 'description', 'display' );
-		if ( '' === trim( $text ) ) {
-			$text = 'مهرآچوب؛ آینه‌های چوبی دست‌ساز با چوب طبیعی. خرید آنلاین آینه قدی، گرد و دیواری.';
-		}
-	} elseif ( is_singular() ) {
-		$post = get_queried_object();
-		if ( $post instanceof WP_Post ) {
-			$text = '' !== trim( (string) $post->post_excerpt ) ? $post->post_excerpt : $post->post_content;
-		}
-	} elseif ( is_category() || is_tag() || is_tax() ) {
-		$text = (string) term_description();
-	}
-
-	$text = wp_strip_all_tags( strip_shortcodes( $text ) );
-	$text = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
-
-	return function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 160 ) : substr( $text, 0, 160 );
-}
-
-/**
- * Basic SEO head tags while no SEO plugin is installed.
- */
-function mw_seo_tags(): string {
-	$description = mw_seo_description();
-		$title       = wp_get_document_title();
-		$url         = home_url( '/' );
-		$type        = 'website';
-
-		if ( is_singular() ) {
-			$permalink = get_permalink();
-			$url       = $permalink ? (string) $permalink : $url;
-			if ( is_singular( 'product' ) ) {
-				$type = 'product';
-			} elseif ( is_singular( 'post' ) ) {
-				$type = 'article';
-			}
-		} elseif ( is_category() || is_tag() || is_tax() ) {
-			$term = get_queried_object();
-			if ( $term instanceof WP_Term ) {
-				$link = get_term_link( $term );
-				$url  = is_wp_error( $link ) ? $url : $link;
-			}
-		}
-
-		$image = get_the_post_thumbnail_url( null, 'large' );
-		if ( ! $image ) {
-			$image = get_site_icon_url( 512 );
-		}
-
-	$out = "\n";
-	if ( '' !== $description ) {
-		$out .= sprintf( '<meta name="description" content="%s">' . "\n", esc_attr( $description ) );
-		$out .= sprintf( '<meta property="og:description" content="%s">' . "\n", esc_attr( $description ) );
-	}
-	$out .= sprintf( '<meta property="og:site_name" content="%s">' . "\n", esc_attr( get_bloginfo( 'name', 'display' ) ) );
-	$out .= sprintf( '<meta property="og:locale" content="%s">' . "\n", esc_attr( get_locale() ) );
-	$out .= sprintf( '<meta property="og:type" content="%s">' . "\n", esc_attr( $type ) );
-	$out .= sprintf( '<meta property="og:title" content="%s">' . "\n", esc_attr( $title ) );
-	$out .= sprintf( '<meta property="og:url" content="%s">' . "\n", esc_url( $url ) );
-	if ( $image ) {
-		$out .= sprintf( '<meta property="og:image" content="%s">' . "\n", esc_url( $image ) );
-	}
-	$out .= sprintf( '<meta name="twitter:card" content="%s">' . "\n", $image ? 'summary_large_image' : 'summary' );
-
-	return $out;
-}
-
-/**
- * Print the tags, unless an SEO plugin already covers them.
- */
-add_action(
-	'wp_head',
-	static function () {
-		if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) ) {
-			return;
-		}
-
-		echo mw_seo_tags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while building.
-	},
-	5
-);
+// SEO head tags and homepage schema live in woodshop-core (Woodshop\Core\Seo\Head).
