@@ -1,0 +1,11 @@
+{
+  "name": "mehrachoob-e2e",
+  "private": true,
+  "description": "Playwright E2E for the 3 main flows (PRD §7). P1: retail checkout (AC-1.4, AC-1.11).",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}

@@ -74,7 +74,85 @@ function mw_media( $name, $src, &$log ) {
 	);
 	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $upload['file'] ) );
 	update_post_meta( $id, '_mw_placeholder', $name );
-	update_post_meta( $id, '_wp_attachment_image_alt', 'تصویر موقت' );
+	$alt = class_exists( \Woodshop\Core\Seo\HomeSeo::class ) ? \Woodshop\Core\Seo\HomeSeo::placeholder_alt( $name ) : null;
+	update_post_meta( $id, '_wp_attachment_image_alt', $alt ?? '' );
+	return (int) $id;
+}
+
+// Real photo shipped in the child theme (assets/img), imported once.
+function mw_theme_photo( $file, $alt, &$log ) {
+	$found = get_posts(
+		array(
+			'post_type'   => 'attachment',
+			'post_status' => 'inherit',
+			'meta_key'    => '_mw_theme_photo',
+			'meta_value'  => $file,
+			'fields'      => 'ids',
+			'numberposts' => 1,
+		)
+	);
+	if ( $found ) {
+		return (int) $found[0];
+	}
+	$path = get_stylesheet_directory() . '/assets/img/' . $file;
+	if ( ! is_readable( $path ) ) {
+		$log[] = "missing theme photo $file";
+		return 0;
+	}
+	$upload = wp_upload_bits( 'mw-' . $file, null, file_get_contents( $path ) );
+	if ( ! empty( $upload['error'] ) ) {
+		$log[] = "upload error $file: " . $upload['error'];
+		return 0;
+	}
+	$id = wp_insert_attachment(
+		array(
+			'post_mime_type' => 'image/jpeg',
+			'post_title'     => $alt,
+			'post_status'    => 'inherit',
+		),
+		$upload['file']
+	);
+	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $upload['file'] ) );
+	update_post_meta( $id, '_mw_theme_photo', $file );
+	update_post_meta( $id, '_wp_attachment_image_alt', $alt );
+	return (int) $id;
+}
+
+// Homepage photos kept in docs/brand/web (owner, 1405/09/07), imported once.
+function mw_doc_photo( $rel, $alt, &$log ) {
+	$found = get_posts(
+		array(
+			'post_type'   => 'attachment',
+			'post_status' => 'inherit',
+			'meta_key'    => '_mw_doc_photo',
+			'meta_value'  => $rel,
+			'fields'      => 'ids',
+			'numberposts' => 1,
+		)
+	);
+	if ( $found ) {
+		return (int) $found[0];
+	}
+	$path = dirname( __DIR__ ) . '/docs/brand/web/' . $rel;
+	if ( ! is_readable( $path ) ) {
+		$log[] = "missing doc photo $rel";
+		return 0;
+	}
+	$upload = wp_upload_bits( basename( $rel ), null, file_get_contents( $path ) );
+	if ( ! empty( $upload['error'] ) ) {
+		$log[] = "upload error $rel: " . $upload['error'];
+		return 0;
+	}
+	$id = wp_insert_attachment(
+		array(
+			'post_mime_type' => 'image/jpeg',
+			'post_title'     => $alt,
+			'post_status'    => 'inherit',
+		),
+		$upload['file']
+	);
+	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $upload['file'] ) );
+	update_post_meta( $id, '_mw_doc_photo', $rel );
 	return (int) $id;
 }
 
@@ -315,7 +393,7 @@ $icon = static function ( $name ) {
 };
 $benefits = array(
 	array( $icon( 'trees' ), 'چوب طبیعی', 'چوب انتخاب‌شده و خشک‌شده، بدون روکش پلاستیکی' ),
-	array( $icon( 'hand' ), 'ساخت دست ایرانی', 'هر قطعه در کارگاه خودمان ساخته و پرداخت می‌شود' ),
+	array( $icon( 'shopping-bag' ), 'عمده و تکی', 'از خرید یک قطعه تا سفارش عمده‌ی فروشگاه‌ها' ),
 	array( $icon( 'shield-check' ), 'ضمانت اصالت', 'ضمانت جنس چوب و کیفیت ساخت' ),
 	array( $icon( 'truck' ), 'ارسال امن', 'بسته‌بندی محکم و ارسال به سراسر کشور' ),
 );
@@ -358,6 +436,11 @@ foreach ( $now as $n ) {
 	);
 }
 
+$home_img = array();
+foreach ( array( 'mirror-feature', 'serve-table', 'studio-bowls', 'studio-trays', 'studio-boards', 'studio-utensils', 'coffee-wide', 'space-kitchen', 'space-dining', 'space-living', 'space-entry', 'wholesale', 'footer' ) as $mw_n ) {
+	$home_img[ $mw_n ] = mw_doc_photo( 'home/mehrachoob-home-' . $mw_n . '.jpg', '', $log );
+}
+
 $home = implode(
 	"\n",
 	array(
@@ -367,45 +450,60 @@ $home = implode(
 		// 52% at the top and gone by 40% of the height, white centred text and
 		// one button near the bottom. Our slides are images with slow Ken Burns
 		// motion; add video_mp4="..." to a banner when a video exists.
-		'[ux_slider class="mw-hero-slider" timer="5000" auto_slide="true" pause_hover="false" bullets="true" nav_pos="" arrows="false" nav_style="simple" infinitive="true" draggable="true" hide_nav="true"]'
-		. sprintf(
-			'[ux_banner height="760px" bg="%d" bg_size="original" bg_pos="30%% 50%%" bg_overlay="rgba(0,0,0,0.2)" class="mw-hero"][text_box width="60" width__sm="90" position_x="50" position_y="85" text_align="center" animate="fadeInUp"]<p class="mw-hero-kicker">مهرآچوب · ساخت دست</p><h1>چوب طبیعی، ساخته‌ی دست</h1>[button text="مشاهده آینه‌ها" link="%s" class="mw-light" size="larger"][/text_box][/ux_banner]',
-			$img['hero-desktop'],
-			$cat_link( 'wooden-mirrors' )
-		)
-		. sprintf(
-			'[ux_banner height="760px" bg="%d" bg_size="original" bg_pos="50%% 45%%" bg_overlay="rgba(0,0,0,0.2)" class="mw-hero"][text_box width="60" width__sm="90" position_x="50" position_y="85" text_align="center" animate="fadeInUp"]<p class="mw-hero-kicker">آینه‌های گرد</p><h2>نور بیشتر، فضای بزرگ‌تر</h2>[button text="خرید آینه" link="%s" class="mw-light" size="larger"][/text_box][/ux_banner]',
-			$img['now-1'],
-			$cat_link( 'wooden-mirrors' )
-		)
-		. '[/ux_slider]',
-		// 2. Brand intro
-		'[section class="mw-section"][row h_align="center"][col span="8" span__sm="12" align="center"]<span class="mw-eyebrow">مهرآچوب</span><h2 class="mw-title">هر قطعه، یک تکه از درخت</h2><p class="mw-lead">ما با چوب طبیعی و ابزار ساده کار می‌کنیم. هر محصول در کارگاه خودمان بریده، ساخته و پرداخت می‌شود تا گرمای چوب را به خانه‌ی شما بیاورد.</p>[/col][/row][/section]',
-		// 3. Categories
-		'[section class="mw-section mw-alt"][row h_align="center"][col span="12" align="center"]<h2 class="mw-title">دنیای مهرآچوب</h2><p class="mw-lead">دسته‌ها را ببینید</p>[/col][/row][row class="mw-cats" col_style="normal"]' . $cat_cols . '[/row][/section]',
-		// 4. Brand band
+		// Owner, 1405/09/05: one photo (wooden bowls, assets/img/hero-bowls.jpg)
+		// instead of the slider; dark edges that fade to the centre (style.css).
 		sprintf(
-			'[ux_banner height="460px" height__sm="360px" bg="%d" bg_size="original" bg_overlay="rgba(30,13,5,0.45)" class="mw-band"][text_box width="56" width__sm="90" position_x="50" position_y="50" text_align="center"]<h2>از تنه‌ی درخت تا خانه‌ی شما</h2><p>هر رگه‌ی چوب داستان خودش را دارد؛ ما فقط آن را نمایان می‌کنیم.</p>[/text_box][/ux_banner]',
-			$img['band-wood']
+			'[ux_banner height="760px" bg="%d" bg_size="original" bg_pos="50%% 62%%" bg_overlay="rgba(0,0,0,0.05)" class="mw-hero"][text_box width="60" width__sm="90" position_x="50" position_y="85" text_align="center" animate="fadeInUp"]<p class="mw-hero-kicker">مهرآچوب · پخش عمده و تکی</p><h1>آینه و محصولات دکوراتیو چوبی</h1>[button text="مشاهده محصولات" link="/shop/" class="mw-light" size="larger"][/text_box][/ux_banner]',
+			mw_theme_photo( 'hero-bowls.jpg', 'کاسه‌های چوبی روی میز آشپزخانه', $log )
 		),
-		// 5. Selection (fills itself once products exist)
-		'[section class="mw-section"][row][col span="12" align="center"]<h2 class="mw-title">منتخب ما</h2><p class="mw-lead">محبوب‌ترین آینه‌های این فصل</p>[/col][/row][ux_products type="slider" slider_nav_style="simple" columns="4" columns__md="3" columns__sm="2" cat="' . ( $cat_ids['wooden-mirrors'] ?? '' ) . '" products="8" orderby="sales" show_cat="0" show_quick_view="0" equalize_box="true" image_height="100%"][row][col span="12" align="center"][button text="همه‌ی آینه‌ها" style="outline" link="' . $cat_link( 'wooden-mirrors' ) . '"][/col][/row][/section]',
-		// 6. Right now
-		'[section class="mw-section mw-alt-2"][row][col span="12" align="center"]<h2 class="mw-title">همین حالا</h2>[/col][/row][row col_style="normal"]' . $now_cols . '[/row][/section]',
-		// 6b. Wholesale / trade (marketing only: no wholesale prices, PRD P6 gate stays off).
+		// Owner, 1405/09/07 (round 2): one warm page colour, sections 80px,
+		// one bold forest-green band, promises moved down above the footer,
+		// no workshop section (there is no own workshop).
+		// 2. Categories: one row of lifestyle cards (inc/worlds.php).
+		'[section class="mw-section mw-home mw-worlds-section"][mw_worlds][/section]',
+		// 3. Mirrors: arched photo, short text, then the best-selling mirrors.
 		sprintf(
-			'[section class="mw-section mw-wholesale" bg_color="#1e0d05"][row v_align="middle" h_align="center"][col span="5" span__sm="12"]<span class="mw-eyebrow">فروش عمده و همکاری</span><h2 class="mw-title">برای فروشگاه‌ها، معماران و طراحان داخلی</h2><p>آینه‌ها و محصولات چوبی مهرآچوب را برای فروشگاه یا پروژه‌ی خود به‌صورت عمده سفارش دهید. سفارش در تعداد بالا، ساخت در ابعاد دلخواه و ارسال به سراسر کشور.</p><ul class="mw-checks"><li>قیمت ویژه‌ی همکار</li><li>ساخت سفارشی در ابعاد و رنگ دلخواه</li><li>ارسال بار به سراسر کشور</li></ul>[button text="درخواست همکاری" link="/wholesale/" class="mw-light"][/col][col span="6" span__sm="12"][ux_image id="%d" image_size="large"][/col][/row][/section]',
-			$img['now-3']
+			'[section class="mw-section mw-home mw-rule"][mw_split img="%d" media="5" arch="1" eyebrow="آینه‌های مهرآچوب" title="قابی از چوب، برای نور خانه" link="wooden-mirrors" link_text="دیدن همه‌ی آینه‌ها"]آینه‌های قدی و دیواری با قاب چوب طبیعی، در فرم‌های آرک، گرد و دفرمه؛ برای ورودی، اتاق خواب و نشیمن.[/mw_split]<div class="container mw-subhead"><h3>محبوب‌ترین آینه‌ها</h3><a href="%s">همه‌ی آینه‌ها</a></div>[ux_products type="slider" slider_nav_style="simple" columns="4" columns__md="3" columns__sm="2" cat="%s" products="8" orderby="sales" show_cat="0" show_quick_view="0" equalize_box="true" image_height="100%%"][/section]',
+			$home_img['mirror-feature'],
+			$cat_link( 'wooden-mirrors' ),
+			$cat_ids['wooden-mirrors'] ?? ''
 		),
-		// 7. Benefits
-		'[section class="mw-section mw-benefits"][row]' . $benefit_cols . '[/row][/section]',
-		// 8. Brand story
+		// 4. Coffee corner as a full-width photo between mirrors and serving (owner, 1405/09/07, round 3).
 		sprintf(
-			'[section class="mw-section mw-alt"][row v_align="middle" h_align="center"][col span="6" span__sm="12"][ux_image id="%d" image_size="large"][/col][col span="5" span__sm="12"]<span class="mw-eyebrow">داستان ما</span><h2 class="mw-title">کارگاهی کوچک، با حوصله‌ی زیاد</h2><p>مهرآچوب از یک کارگاه کوچک شروع شد؛ با این باور که وسیله‌ی چوبیِ خوب باید ساده، محکم و ماندگار باشد. امروز هم هر قطعه را همان‌طور می‌سازیم: آرام، با دقت و از چوب طبیعی.</p>[button text="درباره ما" style="outline" link="/about-us/"][/col][/row][/section]',
-			$img['story']
+			'[section class="mw-section mw-bleed"][mw_band img="%d" tone="light" eyebrow="گوشه‌ی قهوه" title="صبح‌ها از اینجا شروع می‌شود" link="coffee-tea" link_text="خرید لوازم قهوه و چای" alt="گوشه‌ی قهوه با کافی‌بار چوبی"]کافی‌بار، لوازم اسپرسو، فنجان و جعبه‌ی چای؛ هر چه برای یک گوشه‌ی دنج قهوه لازم دارید، از چوب.[mw_chips cats="coffee-bars,espresso-accessories,cups-mug-stands,tea-boxes,teapot-warmers"][/mw_band][/section]',
+			$home_img['coffee-wide']
 		),
-		// 9. Popular searches
-		'[section class="mw-section"][row h_align="center"][col span="10" span__sm="12" align="center"]<h2 class="mw-title">جستجوهای پرتکرار</h2>' . $tag_html . '[/col][/row][/section]',
+		// 5. Serving: four studio tiles, two by two (khayawoodware.com collections).
+		sprintf(
+			'[section class="mw-section mw-home"][mw_tiles title="ظروف سرو و پذیرایی" lead="کاسه، سینی، تخته و قاشق سرو؛ از چوب طبیعی، برای هر روز و مهمانی" items="%d|کاسه و میوه‌خوری|bowls;%d|سینی و بشقاب|trays;%d|تخته سرو|cutting-boards;%d|قاشق و ابزار سرو|utensils"][/section]',
+			$home_img['studio-bowls'],
+			$home_img['studio-trays'],
+			$home_img['studio-boards'],
+			$home_img['studio-utensils']
+		),
+		// 5b. Special offers: a promo photo tile and three product cards; hidden until four
+		// products are on sale, editors see a marked preview (inc/home-sections.php).
+		sprintf(
+			'[section class="mw-section mw-home mw-offers-band"][mw_offers img="%d" title="پیشنهادهای ویژه" eyebrow="تخفیف" lead="منتخبی از محصولات چوبی با قیمت ویژه" link="/shop/" min="4" limit="3" preview="1"][/section]',
+			$home_img['serve-table']
+		),
+		// 6. Shop by space (nkuku): hovering a space shows its photo.
+		sprintf(
+			'[section class="mw-section mw-home"][mw_spaces title="هر گوشه‌ی خانه را با چوب گرم کنید" lead="از آشپزخانه و میز ناهار تا نشیمن و ورودی؛ فضا را انتخاب کنید و قطعه‌های چوبی مناسبش را ببینید." items="%d|آشپزخانه|wooden-kitchenware|تخته، قاشق و ابزار چوبی برای آشپزی هر روز;%d|ناهارخوری|wooden-serveware|ظرف‌های سرو و پذیرایی برای سفره;%d|نشیمن|wooden-decor|دکور، میز و جزئیاتی که خانه را گرم می‌کند;%d|ورودی|wooden-mirrors|آینه و جزئیاتی برای اولین نگاه به خانه"][/section]',
+			$home_img['space-kitchen'],
+			$home_img['space-dining'],
+			$home_img['space-living'],
+			$home_img['space-entry']
+		),
+		// 7. The one bold band: wholesale on forest green (marketing only: no wholesale prices, PRD P6 gate stays off).
+		sprintf(
+			'[section class="mw-section mw-home mw-dark"][mw_split img="%d" media="6" ratio="5/4" reverse="1" eyebrow="فروش عمده و همکاری" title="برای فروشگاه‌ها، معماران و طراحان داخلی" link="/wholesale/" link_text="درخواست همکاری"]آینه‌ها و محصولات چوبی مهرآچوب را برای فروشگاه یا پروژه‌ی خود به‌صورت عمده سفارش دهید.<ul class="mw-checks"><li>قیمت ویژه‌ی همکار</li><li>سفارش در ابعاد و رنگ دلخواه</li><li>ارسال بار به سراسر کشور</li></ul>[/mw_split][/section]',
+			$home_img['wholesale']
+		),
+		// 8. Popular searches
+		'[section class="mw-section mw-home mw-searches"]<div class="container"><header class="mw-head"><h2 class="mw-head__title">بیشتر جستجو می‌شود</h2></header>' . $tag_html . '</div>[/section]',
+		// 9. Promises, just above the footer (inc/home-sections.php).
+		'[section class="mw-section mw-trust"][mw_trust][/section]',
 	)
 );
 // 10. Footer is the "mw-footer" block below.
@@ -414,7 +512,9 @@ $home = implode(
 $pages['home'] = mw_page( 'home', 'خانه', $home, '' ); // Solid header (owner, 1405/08/28).
 
 // ---- 5. Footer block ---------------------------------------------------------
-$footer = '[section class="mw-footer" bg_color="#fbf5f3" padding="64px" padding__sm="40px"][row][col span="4" span__sm="12"]<h3>مهرآچوب</h3><p class="mw-muted">محصولات چوبی دست‌ساز، از کارگاه ما به خانه‌ی شما.</p><p class="mw-muted">تهران، بازار شوش</p><p><strong>عضویت پیامکی</strong><br><span class="mw-muted">به‌زودی: خبر محصولات جدید و تخفیف‌ها را پیامکی بگیرید.</span></p>[/col][col span="2" span__sm="6"]<h3>فروشگاه</h3><ul class="mw-links">';
+// Its own bright daylight photo (walnut sideboard, round mirror) under the hero's warm
+// brown, light enough to see the photo; never burnt or near-black (owner, 1405/09/07).
+$footer = '[section class="mw-footer mw-footer--dark" bg="' . $home_img['footer'] . '" bg_size="original" bg_pos="50% 50%" bg_color="#2a1a0e" bg_overlay="rgba(34, 20, 10, 0.6)" padding="96px" padding__sm="56px"][row][col span="4" span__sm="12"]<span class="mw-footer__mark" role="img" aria-label="مهرآچوب" style="--mw-wordmark:url(' . get_stylesheet_directory_uri() . '/assets/img/wordmark-fa.png)"></span><p class="mw-muted">پخش عمده و تکی آینه، ظروف و محصولات دکوراتیو چوبی.</p><p class="mw-muted">تهران، بازار شوش</p><p><strong>عضویت پیامکی</strong><br><span class="mw-muted">به‌زودی: خبر محصولات جدید و تخفیف‌ها را پیامکی بگیرید.</span></p>[/col][col span="2" span__sm="6"]<h3>فروشگاه</h3><ul class="mw-links">';
 foreach ( array_slice( $cats, 0, 5, true ) as $slug => $c ) {
 	$footer .= sprintf( '<li><a href="%s">%s</a></li>', $cat_link( $slug ), $c[0] );
 }
@@ -593,28 +693,29 @@ $mods = array(
 	'site_width'                  => '1320',
 	// Fonts: Estedad is self-hosted by the child theme; stop Google Fonts.
 	'disable_fonts'               => 1,
-	// Header (owner, 1405/08/28: Walnut's design system, RTL). One row: logo on
-	// the right, menu in the middle, search/account/cart icons on the left. No
-	// big search bar, no second menu row. Sand header (primary.300), the
-	// dropdowns use the same colour (woodshop-child style.css).
+	// Header (owner, 1405/09/05: reference tikamoon.co.uk, RTL). Black top bar
+	// with one line; logo, wide search bar, store link + account + cart in the
+	// main row; menu centred in a second row. Transparent over the homepage hero,
+	// white on hover and when sticky (woodshop-child style.css). The logos are
+	// media library images (docs/brand/web/): set site_logo, site_logo_dark and
+	// site_logo_sticky to their attachment IDs, not URLs.
 	'topbar_show'                 => 1,
-	'topbar_bg'                   => '#5C3A28',
+	'topbar_bg'                   => '#1E0D05',
 	'topbar_color'                => 'dark',
 	'header_top_height'           => 32,
 	'topbar_elements_left'        => array(),
 	'topbar_elements_center'      => array( 'html' ),
-	'topbar_elements_right'       => array( 'html-2' ),
-	'topbar_left'                 => 'ارسال امن به سراسر کشور  ·  ضمانت اصالت چوب  ·  ساخت دست ایرانی',
-	'topbar_right'                => '<a href="/wholesale/">فروش عمده</a>  |  <a href="/contact-us/">تماس با ما</a>',
-	'header_height'               => 76,
+	'topbar_elements_right'       => array(),
+	'topbar_left'                 => 'مبلمان و لوازم چوب طبیعی · ارسال به سراسر ایران',
+	'top_right_text'              => '<a class="mw-loc" href="/contact-us/"><span class="mw-pin" aria-hidden="true"></span>فروشگاه ما</a>',
+	'header_height'               => 92,
 	'logo_position'               => 'left', // Start side: the right in RTL.
-	'site_logo'                   => '', // Text logo until the owner uploads the real one.
-	'logo_width'                  => 130,
-	'header_bg'                   => '#EFE2DB',
+	'logo_width'                  => 160,
+	'header_bg'                   => '#FFFFFF',
 	'header_color'                => 'light',
 	'header_divider'              => 0,
-	'header_elements_left'        => array( 'nav' ),
-	'header_elements_right'       => array( 'search', 'account', 'cart' ),
+	'header_elements_left'        => array( 'search-form' ),
+	'header_elements_right'       => array( 'html-3', 'divider', 'account', 'cart' ),
 	'header_search_style'         => 'lightbox',
 	'header_search_categories'    => 0,
 	'search_placeholder'          => 'جستجو در محصولات چوبی…',
@@ -623,15 +724,15 @@ $mods = array(
 	'cart_icon'                   => 'bag', // Line bag icon (woodshop-child icons.css).
 	'cart_icon_style'             => 'plain',
 	'header_cart_style'           => 'off-canvas',
-	'header_cart_title'           => 0,
+	'header_cart_title'           => 1,
 	'header_cart_total'           => 0,
 	'nav_style'                   => '',
 	'nav_uppercase'               => 0,
 	'nav_size'                    => 'default',
 	'nav_spacing'                 => 'medium',
-	// No second menu row.
+	// Second row: the menu, centred.
 	'header_elements_bottom_left' => array(),
-	'header_elements_bottom_center' => array(),
+	'header_elements_bottom_center' => array( 'nav' ),
 	'header_elements_bottom_right' => array(),
 	// Mobile.
 	'header_height_mobile'        => 64,
