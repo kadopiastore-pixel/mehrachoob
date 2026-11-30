@@ -15,8 +15,8 @@ $dry   = in_array( '--dry', $argv, true );
 $today = date( 'Y-m-d' );
 $is_today = static fn( ?string $ts ): bool => $ts && str_starts_with( date( 'Y-m-d', strtotime( $ts ) ), $today );
 
-$c = array( 'uploaded' => 0, 'uploaded_today' => 0, 'published_today' => 0, 'awaiting_approval' => array(), 'waiting_cover' => array(), 'cover_rejected' => array() );
-foreach ( glob( AGENT_PRODUCTS . '/*/info.json' ) as $f ) {
+$c = array( 'uploaded' => 0, 'uploaded_today' => 0, 'published_today' => 0, 'awaiting_approval' => array(), 'needs_edit' => array(), 'waiting_cover' => array(), 'cover_rejected' => array() );
+foreach ( product_info_files() as $f ) {
 	$i = json_decode( (string) file_get_contents( $f ), true );
 	if ( ! empty( $i['wc_id'] ) ) {
 		++$c['uploaded'];
@@ -39,6 +39,8 @@ $text = '📊 گزارش پایان کار — ' . $fmt->format( time() ) . "\n\
 	. '📤 بارگذاری‌شده در سایت: امروز ' . $n( $c['uploaded_today'] ) . ' — کل ' . $n( $c['uploaded'] ) . "\n"
 	. '🟢 منتشرشده امروز: ' . $n( $c['published_today'] ) . "\n"
 	. '⏳ در انتظار تأیید مدیر: ' . $n( count( $c['awaiting_approval'] ) ) . $list( $c['awaiting_approval'] ) . "\n"
+	. '✏️ در انتظار اصلاح: ' . $n( count( $c['needs_edit'] ) ) . $list( $c['needs_edit'] ) . "
+"
 	. '🖼 در انتظار عکس کاور: ' . $n( count( $c['waiting_cover'] ) ) . $list( $c['waiting_cover'] ) . "\n"
 	. '❌ ریجکت‌شده (منتظر کاور جدید): ' . $n( count( $c['cover_rejected'] ) ) . $list( $c['cover_rejected'] );
 if ( $open ) {

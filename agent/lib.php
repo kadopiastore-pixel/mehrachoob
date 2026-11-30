@@ -114,13 +114,13 @@ function tg_send_photo( int $chat_id, string $path, string $caption, ?int $reply
 	return (int) $j['result']['message_id'];
 }
 
-/** Text reply in a chat. */
-function tg_reply( int $chat_id, string $text, ?int $reply_to = null ): void {
+/** Text reply in a chat. Returns the sent message id. */
+function tg_reply( int $chat_id, string $text, ?int $reply_to = null ): int {
 	$p = array( 'chat_id' => $chat_id, 'text' => mb_substr( $text, 0, 4000 ) );
 	if ( $reply_to ) {
 		$p['reply_parameters'] = array( 'message_id' => $reply_to, 'allow_sending_without_reply' => true );
 	}
-	tg_api( 'sendMessage', $p );
+	return (int) tg_api( 'sendMessage', $p )['message_id'];
 }
 
 /** Download the largest size of a Telegram photo; returns the local path. */
@@ -136,6 +136,39 @@ function tg_download_photo( array $sizes, string $dest_dir ): string {
 	$path = $dest_dir . '/' . $sizes[0]['file_unique_id'] . '.jpg';
 	file_put_contents( $path, $r['body'] );
 	return $path;
+}
+
+// ---- Gemini text -------------------------------------------------------------
+
+// Free text/vision model for cover QA and for reading admins' edit requests.
+const AGENT_TEXT_MODEL = 'gemini-3.5-flash';
+
+/** One prompt (plus optional image parts) → decoded JSON answer. */
+function gemini_json( string $prompt, array $image_parts = array() ): array {
+	$parts   = $image_parts;
+	$parts[] = array( 'text' => $prompt );
+	$r       = agent_http(
+		'POST',
+		'https://generativelanguage.googleapis.com/v1beta/models/' . AGENT_TEXT_MODEL . ':generateContent',
+		json_encode(
+			array(
+				'contents'         => array( array( 'role' => 'user', 'parts' => $parts ) ),
+				'generationConfig' => array( 'responseMimeType' => 'application/json', 'temperature' => 0 ),
+			),
+			JSON_UNESCAPED_UNICODE
+		),
+		array( 'Content-Type: application/json', 'x-goog-api-key: ' . agent_need( 'GEMINI_API_KEY' ) ),
+		180
+	);
+	$j = json_decode( $r['body'], true );
+	if ( 200 !== $r['code'] ) {
+		throw new RuntimeException( 'Gemini HTTP ' . $r['code'] . ' ' . strtok( (string) ( $j['error']['message'] ?? $r['error'] ), "\n" ) );
+	}
+	$out = json_decode( (string) ( $j['candidates'][0]['content']['parts'][0]['text'] ?? '' ), true );
+	if ( ! is_array( $out ) ) {
+		throw new RuntimeException( 'Gemini answer was not valid JSON' );
+	}
+	return $out;
 }
 
 // ---- Gemini image --------------------------------------------------------------
@@ -205,5 +238,41 @@ function cover_finalize( string $png, string $out_webp, string $bg_hex = '#F6F7F
 	$nw    = (int) round( $w * $scale );
 	$nh    = (int) round( $h * $scale );
 	imagecopyresampled( $dst, $src, (int) ( ( $size - $nw ) / 2 ), (int) ( ( $size - $nh ) / 2 ), 0, 0, $nw, $nh, $w, $h );
+	cover_watermark( $dst );
 	imagewebp( $dst, $out_webp, 86 );
+}
+
+/** Brand mark stamped on every cover; restrained so the product stays the subject. */
+const AGENT_WATERMARK = __DIR__ . '/../docs/brand/web/mehrachoob-logo-header.png';
+
+/**
+ * Small, faded logo in the bottom-left corner (the product is centred and fills
+ * 60–90 %, so the corner is background). Width = $width_pct of the cover,
+ * $opacity 0–1. 'center' puts it bottom-centre instead.
+ */
+function cover_watermark( GdImage $dst, float $width_pct = 0.17, float $opacity = 0.35, string $place = 'corner' ): void {
+	if ( ! is_file( AGENT_WATERMARK ) ) {
+		return;
+	}
+	$logo = imagecreatefrompng( AGENT_WATERMARK );
+	$size = imagesx( $dst );
+	$lw   = (int) round( $size * $width_pct );
+	$lh   = (int) round( imagesy( $logo ) * $lw / imagesx( $logo ) );
+	$mark = imagecreatetruecolor( $lw, $lh );
+	imagealphablending( $mark, false );
+	imagesavealpha( $mark, true );
+	imagefill( $mark, 0, 0, imagecolorallocatealpha( $mark, 0, 0, 0, 127 ) );
+	imagecopyresampled( $mark, $logo, 0, 0, 0, 0, $lw, $lh, imagesx( $logo ), imagesy( $logo ) );
+	// Fade: scale each pixel's opacity (GD alpha: 0 opaque … 127 transparent).
+	for ( $y = 0; $y < $lh; $y++ ) {
+		for ( $x = 0; $x < $lw; $x++ ) {
+			$c = imagecolorat( $mark, $x, $y );
+			$a = 127 - (int) round( ( 127 - ( ( $c >> 24 ) & 0x7F ) ) * $opacity );
+			imagesetpixel( $mark, $x, $y, ( $a << 24 ) | ( $c & 0xFFFFFF ) );
+		}
+	}
+	$margin = (int) round( $size * 0.045 );
+	$x      = 'center' === $place ? (int) ( ( $size - $lw ) / 2 ) : $margin;
+	imagealphablending( $dst, true );
+	imagecopy( $dst, $mark, $x, $size - $margin - $lh, 0, 0, $lw, $lh );
 }

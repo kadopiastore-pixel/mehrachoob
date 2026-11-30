@@ -1,14 +1,18 @@
 <?php
 /**
  * Nightly cover job (docs/AUTOMATION-INTAKE.md, steps 5–7), 23:00:
- *  1. find products whose folder now has {SKU}-cover.(png|jpg|jpeg|webp) made by the owner;
+ *  1. find products whose folder now has a cover made by the owner: {SKU}-cover.(png|jpg|jpeg|webp),
+ *     or — when it was saved under another name (Untitled.webp, a Gemini download…) —
+ *     the newest other image in the folder (find_cover()); it is renamed to {SKU}-cover.*;
  *  2. QA: a Gemini vision model compares the cover with the original photos and the post facts;
  *  3. reply ONCE under the original post with the cover and the product card:
  *     verdict (accepted / rejected + reasons), name, SKU, category, retail price,
  *     the specs shown on the site and any gaps.
  *     pass → square 1600 WebP, draft product on the site (if API access is set)
- *            and a «✅ approve» button; a human group admin pressing it publishes
- *            the product (bot.php).
+ *            and two buttons: «✅ approved, publish» and «✏️ needs a fix».
+ *            Uploaded products move to products/Done/{SKU}.
+ *            Only a human group admin can press them (bot.php); a fix request
+ *            is then written as a reply and applied at once (edits.php).
  *     fail → the cover is set aside as {SKU}-cover-rejected-n; owner makes a new one.
  *
  * Usage: php agent/nightly.php [--dry] [SKU ...]
@@ -20,11 +24,19 @@ require __DIR__ . '/catalog.php';
 require __DIR__ . '/wc.php';
 require __DIR__ . '/inbox.php';
 
-const QA_MODEL = 'gemini-3.5-flash';
-
 $dry  = in_array( '--dry', $argv, true );
 $only = array_values( array_filter( array_slice( $argv, 1 ), static fn( $a ) => '--dry' !== $a ) );
 $log  = array();
+
+// Anything already on the site but still among the open folders (a move that
+// failed because the folder was open in Explorer) goes to Done now.
+foreach ( glob( AGENT_PRODUCTS . '/*/info.json' ) as $info_file ) {
+	$i = json_decode( (string) file_get_contents( $info_file ), true );
+	if ( ! empty( $i['wc_id'] ) && ! $dry ) {
+		$moved = product_done( dirname( $info_file ) ) !== dirname( $info_file );
+		$log[] = "{$i['sku']} | on the site → " . ( $moved ? 'moved to Done' : 'move to Done failed' );
+	}
+}
 
 foreach ( glob( AGENT_PRODUCTS . '/*/info.json' ) as $info_file ) {
 	$dir  = dirname( $info_file );
@@ -33,14 +45,21 @@ foreach ( glob( AGENT_PRODUCTS . '/*/info.json' ) as $info_file ) {
 	if ( $only && ! in_array( $sku, $only, true ) ) {
 		continue;
 	}
-	if ( in_array( $info['status'], array( 'awaiting_approval', 'published' ), true ) ) {
+	if ( in_array( $info['status'], array( 'awaiting_approval', 'needs_edit', 'published' ), true ) ) {
 		continue;
 	}
-	$covers = glob( "$dir/$sku-cover.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}", GLOB_BRACE );
-	if ( ! $covers ) {
+	$cover = find_cover( $dir, $sku );
+	if ( ! $cover ) {
 		continue;
 	}
-	$cover   = $covers[0];
+	if ( ! str_starts_with( basename( $cover ), "$sku-cover." ) ) {
+		$named = "$dir/$sku-cover." . strtolower( pathinfo( $cover, PATHINFO_EXTENSION ) );
+		$log[] = "$sku | cover found as «" . basename( $cover ) . '»' . ( $dry ? '' : ' → renamed to ' . basename( $named ) );
+		if ( ! $dry ) {
+			rename( $cover, $named );
+			$cover = $named;
+		}
+	}
 	$sources = array_slice( glob( "$dir/$sku-source-*.jpg" ), 0, 4 );
 
 	// ---- QA ---------------------------------------------------------------------
@@ -61,8 +80,7 @@ foreach ( glob( AGENT_PRODUCTS . '/*/info.json' ) as $info_file ) {
 		$info['rejected_at'] = date( 'c' );
 		if ( ! $dry ) {
 			rename( $cover, $set_by );
-			[ $mid, $is_cap ]         = post_card( $info, $set_by, $card, null );
-			$info['telegram']['card'] = array( 'message_id' => $mid, 'caption' => $is_cap );
+			$info['telegram']['card'] = post_card( $info, $set_by, $card, null );
 			product_save( $dir, $info );
 		}
 		$log[] = "$sku | REJECTED | " . implode( ' ; ', $qa['issues'] ) . ( $dry ? "\n$card" : '' );
@@ -88,11 +106,14 @@ foreach ( glob( AGENT_PRODUCTS . '/*/info.json' ) as $info_file ) {
 			$notes[] = 'دسترسی API سایت هنوز تنظیم نشده؛ تا آن موقع انتشار ممکن نیست.';
 		}
 	}
-	$card = product_card( $info, '✅ کاور تأیید شد — در انتظار تأیید مدیر برای انتشار', $notes );
+	$info['notes'] = $notes;
+	$card          = product_card( $info, card_header( $info ), $notes );
 	if ( ! $dry ) {
-		[ $mid, $is_cap ]         = post_card( $info, $webp, $card, approve_keyboard( $sku ) );
-		$info['telegram']['card'] = array( 'message_id' => $mid, 'caption' => $is_cap );
+		$info['telegram']['card'] = post_card( $info, $webp, $card, card_keyboard( $sku ) );
 		product_save( $dir, $info );
+		if ( ! empty( $info['wc_id'] ) ) {
+			product_done( $dir ); // On the site (as a draft): files are finished.
+		}
 	}
 	$log[] = "$sku | PASS | " . ( isset( $info['wc_id'] ) ? 'draft #' . $info['wc_id'] : 'not uploaded' ) . ( $dry ? "\n$card" : '' );
 }
@@ -126,27 +147,41 @@ TXT;
 		$mime    = str_ends_with( strtolower( $p ), '.png' ) ? 'image/png' : ( str_ends_with( strtolower( $p ), '.webp' ) ? 'image/webp' : 'image/jpeg' );
 		$parts[] = array( 'inline_data' => array( 'mime_type' => $mime, 'data' => base64_encode( (string) file_get_contents( $p ) ) ) );
 	}
-	$parts[] = array( 'text' => $prompt );
-	$r       = agent_http(
-		'POST',
-		'https://generativelanguage.googleapis.com/v1beta/models/' . QA_MODEL . ':generateContent',
-		json_encode(
-			array(
-				'contents'         => array( array( 'role' => 'user', 'parts' => $parts ) ),
-				'generationConfig' => array( 'responseMimeType' => 'application/json', 'temperature' => 0 ),
-			)
-		),
-		array( 'Content-Type: application/json', 'x-goog-api-key: ' . agent_need( 'GEMINI_API_KEY' ) ),
-		180
-	);
-	$j = json_decode( $r['body'], true );
-	if ( 200 !== $r['code'] ) {
-		throw new RuntimeException( 'HTTP ' . $r['code'] . ' ' . strtok( $j['error']['message'] ?? '', "\n" ) );
+	$out = gemini_json( $prompt, $parts );
+	if ( ! isset( $out['verdict'] ) && isset( $out[0]['verdict'] ) ) {
+		$out = $out[0]; // The model sometimes wraps the object in a list.
 	}
-	$out = json_decode( (string) ( $j['candidates'][0]['content']['parts'][0]['text'] ?? '' ), true );
-	if ( ! is_array( $out ) || ! isset( $out['verdict'] ) ) {
-		throw new RuntimeException( 'QA answer was not valid JSON' );
+	if ( ! isset( $out['verdict'] ) ) {
+		throw new RuntimeException( 'QA answer has no verdict' );
 	}
 	$out['issues'] = array_values( array_filter( (array) ( $out['issues'] ?? array() ) ) );
 	return $out;
+}
+
+/**
+ * The owner's cover for this product. The exact name {SKU}-cover.* wins; otherwise
+ * the newest image that is not a supplier photo, a rejected/final cover or a
+ * lifestyle shot, and is newer than the last rejected cover (so an old attempt
+ * left in the folder is never sent twice). A name containing «cover» is preferred.
+ */
+function find_cover( string $dir, string $sku ): ?string {
+	$exact = glob( "$dir/$sku-cover.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}", GLOB_BRACE );
+	if ( $exact ) {
+		return $exact[0];
+	}
+	$rejected_at = 0;
+	foreach ( glob( "$dir/$sku-cover-rejected-*" ) as $r ) {
+		$rejected_at = max( $rejected_at, (int) filemtime( $r ) );
+	}
+	$found = array();
+	foreach ( glob( "$dir/*.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}", GLOB_BRACE ) as $f ) {
+		$name = basename( $f );
+		if ( preg_match( '/-source-\d+\.|-cover-rejected-|-cover-final\.|lifestyle/i', $name ) || filemtime( $f ) <= $rejected_at ) {
+			continue;
+		}
+		$found[] = $f;
+	}
+	$rank = static fn( string $f ): array => array( false !== stripos( basename( $f ), 'cover' ), (int) filemtime( $f ) );
+	usort( $found, static fn( $a, $b ) => $rank( $b ) <=> $rank( $a ) );
+	return $found[0] ?? null;
 }

@@ -56,17 +56,8 @@ function wc_upload_product( array $info, string $cover_webp, array $sources ): i
 	foreach ( $sources as $s ) {
 		$images[] = array( 'id' => wc_media( $s, $info['name'] ) );
 	}
-	$cats = array( array( 'id' => wc_category_id( $info['category'] ) ) );
-	if ( $info['subcategory'] ) {
-		$cats[] = array( 'id' => wc_category_id( $info['subcategory'], $info['category'] ) );
-	}
-	$attrs = array();
-	if ( $info['dimensions'] ) {
-		$attrs[] = array( 'name' => 'ابعاد (سانتی‌متر)', 'options' => array( $info['dimensions'] ), 'visible' => true );
-	}
-	if ( $info['wood'] ) {
-		$attrs[] = array( 'name' => 'جنس', 'options' => array( $info['wood'] ), 'visible' => true );
-	}
+	$cats  = wc_categories( $info );
+	$attrs = wc_attributes( $info );
 	$product = array(
 		'name'       => $info['name'],
 		'status'     => 'draft', // Published only after an admin approves in Telegram.
@@ -76,7 +67,6 @@ function wc_upload_product( array $info, string $cover_webp, array $sources ): i
 		'meta_data'  => array( array( 'key' => '_ws_supplier_codes', 'value' => implode( ',', $info['supplier_codes'] ) ) ),
 	);
 	if ( $info['variants'] ) {
-		$attrs[]               = array( 'name' => 'سایز', 'options' => array_column( $info['variants'], 'label' ), 'visible' => true, 'variation' => true );
 		$product['type']       = 'variable';
 		$product['attributes'] = $attrs;
 		$p                     = wc_request( 'POST', '/wp-json/wc/v3/products', $product, array( 'Content-Type: application/json' ) );
@@ -105,4 +95,54 @@ function wc_upload_product( array $info, string $cover_webp, array $sources ): i
 function wc_publish( int $id ): string {
 	$p = wc_request( 'PUT', "/wp-json/wc/v3/products/$id", array( 'status' => 'publish' ), array( 'Content-Type: application/json' ) );
 	return (string) ( $p['permalink'] ?? wc_site() . "/?p=$id" );
+}
+
+function wc_categories( array $info ): array {
+	$cats = array( array( 'id' => wc_category_id( $info['category'] ) ) );
+	if ( $info['subcategory'] ) {
+		$cats[] = array( 'id' => wc_category_id( $info['subcategory'], $info['category'] ) );
+	}
+	return $cats;
+}
+
+/** Visible product attributes (and the size attribute for variations). */
+function wc_attributes( array $info ): array {
+	$attrs = array();
+	if ( $info['dimensions'] ) {
+		$attrs[] = array( 'name' => 'ابعاد (سانتی‌متر)', 'options' => array( $info['dimensions'] ), 'visible' => true );
+	}
+	if ( $info['wood'] ) {
+		$attrs[] = array( 'name' => 'جنس', 'options' => array( $info['wood'] ), 'visible' => true );
+	}
+	if ( $info['variants'] ) {
+		$attrs[] = array( 'name' => 'سایز', 'options' => array_column( $info['variants'], 'label' ), 'visible' => true, 'variation' => true );
+	}
+	return $attrs;
+}
+
+/** Push an admin's edit (name, price, specs, category) to an already uploaded product. */
+function wc_update_product( array $info ): void {
+	$id      = (int) $info['wc_id'];
+	$product = array(
+		'name'       => $info['name'],
+		'categories' => wc_categories( $info ),
+		'attributes' => wc_attributes( $info ),
+	);
+	if ( ! $info['variants'] ) {
+		$product['regular_price'] = (string) $info['retail'];
+	}
+	wc_request( 'PUT', "/wp-json/wc/v3/products/$id", $product, array( 'Content-Type: application/json' ) );
+	if ( $info['variants'] ) {
+		$by_sku = array_column( $info['variants'], null, 'sku' );
+		foreach ( wc_request( 'GET', "/wp-json/wc/v3/products/$id/variations?per_page=100" ) as $v ) {
+			if ( isset( $by_sku[ $v['sku'] ] ) ) {
+				wc_request(
+					'PUT',
+					"/wp-json/wc/v3/products/$id/variations/{$v['id']}",
+					array( 'regular_price' => (string) $by_sku[ $v['sku'] ]['retail'], 'attributes' => array( array( 'name' => 'سایز', 'option' => $by_sku[ $v['sku'] ]['label'] ) ) ),
+					array( 'Content-Type: application/json' )
+				);
+			}
+		}
+	}
 }

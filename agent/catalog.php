@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 const AGENT_DATA     = __DIR__ . '/data';
 const AGENT_PRODUCTS = __DIR__ . '/products';
+// Products already uploaded to the site move here: the owner has nothing left to do with their files.
+const AGENT_DONE = AGENT_PRODUCTS . '/Done';
 
 // Supplier codes (OPEN-QUESTIONS N8). Matched against the forward origin title.
 const SUPPLIERS = array(
@@ -105,6 +107,46 @@ function supplier_code( string $origin ): ?string {
 }
 
 /**
+ * Our own short, clean product name from the supplier's title. Material, brand,
+ * hashtags and emoji go (they are specs or noise: wood is in «جنس», sizes in
+ * «ابعاد»); spelling and half-spaces are fixed. Deterministic, so the same post
+ * always gives the same name; an admin can still rename it in Telegram.
+ *   «ست کاسه پایه‌دار چوب گردو» → «ست کاسه پایه‌دار» · «جا قاشقی استوانه گردو» → «جاقاشقی استوانه»
+ *   «شکلات خوری بزرگ» → «شکلات‌خوری بزرگ» · «جاعودی آدم برفی الاف» → «جاعودی آدم برفی»
+ */
+function clean_name( string $name ): string {
+	$woods = 'گردو|راش|روس|رابر|بلوط|ملچ|افرا|نارون|توسکا|زبان ?گنجشک|صنوبر|کاج|چنار|گلابی|آلبالو|زیتون|بامبو|ترمو';
+	$n     = fa_digits( $name );
+	$n     = preg_replace( '/#\S+/u', '', $n );                                   // Hashtags.
+	$n     = preg_replace( '/[\p{So}\p{Sk}\x{FE0F}©*]+/u', ' ', $n );            // Emoji.
+	$n     = preg_replace( '/\s*(از\s+)?چوب\s+(' . $woods . ')(\s+و\s+\S+)?/u', ' ', $n ); // «چوب گردو», «چوب روس و شیشه».
+	$n     = preg_replace( '/\s+(' . $woods . '|ام ?دی ?اف|الاف|MDF)\s*$/iu', '', $n ); // A trailing material word.
+	$n     = preg_replace( '/\s*برند\s+\S+/u', ' ', $n );                          // «برند دماوند».
+	$n     = str_replace( 'آیینه', 'آینه', $n );
+	$fix   = array(
+		'/\bجا ?قاشقی/u'                                     => 'جاقاشقی',
+		'/\bجا ?کلیدی/u'                                     => 'جاکلیدی',
+		'/\bجا ?عودی/u'                                      => 'جاعودی',
+		'/\bزیر ?لیوانی/u'                                   => 'زیرلیوانی',
+		'/(\S)\s+(خوری|دان|دار|ای|تایی)(?=\s|$)/u'          => "$1\u{200C}$2", // «شکلات خوری» → «شکلات‌خوری», «شیشه ای» → «شیشه‌ای».
+	);
+	$n = preg_replace( array_keys( $fix ), array_values( $fix ), $n );
+	$n = preg_replace( '/\s+/u', ' ', $n );
+	return preg_replace( '/^[\s\-–—\/|،,]+|[\s\-–—\/|،,]+$/u', '', $n ); // trim() is byte-wise: it would cut Persian letters.
+}
+
+/** SKU of another product that already has this name, or null. */
+function name_taken( string $name, string $base_sku ): ?string {
+	foreach ( product_info_files() as $f ) {
+		$i = json_decode( (string) file_get_contents( $f ), true );
+		if ( ( $i['base_sku'] ?? '' ) !== $base_sku && $i['name'] === $name ) {
+			return $i['sku'];
+		}
+	}
+	return null;
+}
+
+/**
  * Parse a supplier caption like:
  *   🔹سینی دفرمه / ©کد: 17132 / 🔸 ابعاد: طول 39.5 / عرض 26.5 / ارتفاع 2.5 / 🌳 چوب گردو / 💰قیمت عمده: 1.475 ت
  * Variants: lines "- قطر 30: 2.745.000 ت / ©کد: 126114".
@@ -112,10 +154,12 @@ function supplier_code( string $origin ): ?string {
 function parse_caption( string $caption ): array {
 	$c     = fa_digits( str_replace( "\r", '', $caption ) );
 	$lines = array_values( array_filter( array_map( 'trim', explode( "\n", $c ) ) ) );
-	$clean = static fn( $s ) => trim( preg_replace( '/^[\p{So}\p{Sk}\x{FE0F}\s©]+/u', '', $s ) );
+	$clean = static fn( $s ) => trim( preg_replace( '/^[\p{So}\p{Sk}\x{FE0F}\s©,،*]+/u', '', $s ) );
+	$first = $lines ? $clean( $lines[0] ) : '';
 
 	$p = array(
-		'name'       => $lines ? $clean( $lines[0] ) : '',
+		'name'        => clean_name( $first ),
+		'source_name' => $first,
 		'codes'      => array(),
 		'dimensions' => '',
 		'wood'       => '',
@@ -136,8 +180,10 @@ function parse_caption( string $caption ): array {
 			$p['codes'][] = $m[1];
 		} elseif ( preg_match( '/^ابعاد/u', $l ) ) {
 			$p['dimensions'] = trim( preg_replace( '/^ابعاد\s*(حدودی)?\s*:?\s*/u', '', $l ) );
+		} elseif ( '' === $p['dimensions'] && 0 !== $i && preg_match( '/^(قطر|ارتفاع|طول|عرض)[^:]*?[0-9]/u', $l ) ) {
+			$p['dimensions'] = trim( preg_replace( '/\s+/u', ' ', str_replace( 'آیینه', 'آینه', $l ) ) ); // «قطر آیینه 80», no «ابعاد:» label.
 		} elseif ( preg_match( '/^چوب/u', $l ) ) {
-			$p['wood'] = trim( preg_replace( '/\s+/u', ' ', $l ) );
+			$p['wood'] = trim( preg_replace( '/\s+/u', ' ', str_replace( ':', ' ', $l ) ) ); // «چوب : روس» → «چوب روس».
 		} elseif ( preg_match( '/^قیمت[^:]*:\s*(.+)$/u', $l, $m ) && '' !== trim( $m[1] ) ) {
 			[ $p['cost'], $flag ] = parse_price( $m[1] );
 			if ( $flag ) {
@@ -222,6 +268,29 @@ function toman( int $n ): string {
 	return to_fa( number_format( $n ) ) . ' تومان';
 }
 
+/** info.json of every product, open ones first, then the Done ones. */
+function product_info_files(): array {
+	return array_merge( glob( AGENT_PRODUCTS . '/*/info.json' ) ?: array(), glob( AGENT_DONE . '/*/info.json' ) ?: array() );
+}
+
+/**
+ * Move a product uploaded to the site into products/Done/{SKU}. Returns the new
+ * folder (or the old one when it is already there or the move failed).
+ */
+function product_done( string $dir ): string {
+	if ( dirname( $dir ) === AGENT_DONE ) {
+		return $dir;
+	}
+	@mkdir( AGENT_DONE, 0777, true );
+	$to = AGENT_DONE . '/' . basename( $dir );
+	if ( is_dir( $to ) || ! @rename( $dir, $to ) ) {
+		echo date( 'H:i:s' ) . ' could not move ' . basename( $dir ) . " to Done (folder open in Explorer?)
+";
+		return $dir;
+	}
+	return $to;
+}
+
 function product_save( string $dir, array $info ): void {
 	file_put_contents( "$dir/info.json", json_encode( $info, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) );
 }
@@ -298,7 +367,12 @@ function registry_save( array $r ): void {
 	file_put_contents( AGENT_DATA . '/registry.json', json_encode( $r, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) );
 }
 
-/** Base SKU {CAT}-{SUP}-{MODEL}, reused when any supplier code was seen before. */
+/** Registry key for a post without a supplier code: its name without spaces, ZWNJ or emoji. */
+function name_key( string $name ): string {
+	return 'name:' . preg_replace( '/[\s\x{200C}\x{200F}\p{So}\p{P}]+/u', '', mb_strtolower( fa_digits( $name ) ) );
+}
+
+/** Base SKU {CAT}-{SUP}-{MODEL}, reused when any supplier code (or name key) was seen before. */
 function assign_sku( array &$reg, string $cat, string $sup, array $codes ): array {
 	foreach ( $codes as $code ) {
 		$key = "$sup:$code";

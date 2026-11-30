@@ -50,6 +50,7 @@ foreach ( $files as $f ) {
 		$p['message_id'] = $m['message_id'];
 	}
 	$p['message_id'] = $p['message_id'] ?? $m['message_id'];
+	$p['album'][]    = $m['message_id']; // Every photo of the post, so a reply on any of them finds the product.
 	$p['chat_id']    = (int) $m['chat']['id'];
 	$p['origin']     = $m['forward_origin']['chat']['title'] ?? $m['forward_origin']['sender_user_name'] ?? ( $p['origin'] ?? '' );
 	$p['has_doc']    = ( $p['has_doc'] ?? false ) || ! empty( $m['document'] );
@@ -85,12 +86,16 @@ foreach ( $posts as $post ) {
 		continue;
 	}
 	[ $cat, $cat_slug, $sub_slug ] = $cls;
-	if ( ! $data['codes'] ) {
-		$issue( $post, "«{$data['name']}»: کد محصول در متن نیست." );
-		continue;
-	}
+	// No supplier code in the post (e.g. Mano's mirrors): the product name is the
+	// registry key instead, so a re-forward of the same post still finds its SKU.
+	// parse_caption() already flagged «کد تأمین‌کننده پیدا نشد» for the card.
+	$keys = $data['codes'] ?: array( name_key( $data['name'] ) );
 
-	[ $base, $is_new ] = assign_sku( $reg, $cat, $sup, $data['codes'] );
+	[ $base, $is_new ] = assign_sku( $reg, $cat, $sup, $keys );
+	$twin              = name_taken( $data['name'], $base );
+	if ( $twin ) {
+		$data['flags'][] = "نام تکراری با {$twin}؛ یک کلمه‌ی متمایز (فرم، رنگ، اندازه) اضافه کنید";
+	}
 	$sku               = product_sku( $base, (bool) $data['variants'] );
 	if ( ! $is_new && ( product_dir( $base ) || product_dir( "$base-N" ) ) ) {
 		$summary[] = "duplicate | {$data['name']} | $base";
@@ -128,6 +133,7 @@ foreach ( $posts as $post ) {
 		'sku'            => $sku,
 		'base_sku'       => $base,
 		'name'           => $data['name'],
+		'source_name'    => $data['source_name'],
 		'category'       => $cat_slug,
 		'subcategory'    => $sub_slug,
 		'supplier'       => $sup,
@@ -139,7 +145,7 @@ foreach ( $posts as $post ) {
 		'variants'       => $variants,
 		'photos'         => $n,
 		'flags'          => $data['flags'],
-		'telegram'       => array( 'chat_id' => $post['chat_id'], 'message_id' => $post['message_id'] ),
+		'telegram'       => array( 'chat_id' => $post['chat_id'], 'message_id' => $post['message_id'], 'album' => $post['album'] ),
 		'caption'        => $post['caption'],
 		'status'         => 'waiting_cover',
 		'received_at'    => date( 'c' ),
