@@ -16,9 +16,9 @@ final class CheckoutRules {
 
 	/**
 	 * Discount codes that only work on a customer's first order (owner
-	 * 1405/09/09: FIRSTWOOD15). Lower case, as WooCommerce stores codes.
+	 * 1405/09/09: FIRSTWOOD15; 1405/09/11: FIRSTWOOD10, 10%, not on sale items). Lower case, as WooCommerce stores codes.
 	 */
-	public const FIRST_ORDER_COUPONS = array( 'firstwood15' );
+	public const FIRST_ORDER_COUPONS = array( 'firstwood10', 'firstwood15' );
 
 	/**
 	 * May this coupon be used, given how many orders the customer already has?

@@ -73,7 +73,7 @@ final class Plugin {
 		// Owner 1405/09/10: order messages to the owner's Telegram bot while SMS has no credit.
 		Notifications\Telegram::register();
 
-		// First-order-only discount codes (FIRSTWOOD15, owner 1405/09/09).
+		// First-order-only discount codes (FIRSTWOOD10, owner 1405/09/11).
 		add_filter( 'woocommerce_coupon_is_valid', array( self::class, 'first_order_coupon' ), 10, 2 );
 
 		// eNamad domain check (1405/09/10): an empty /10452419.txt at the site root.

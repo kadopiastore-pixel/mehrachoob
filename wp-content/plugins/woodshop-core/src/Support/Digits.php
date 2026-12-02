@@ -69,7 +69,7 @@ final class Digits {
 
 	/**
 	 * Persian digits in plain text, except inside codes that mix Latin
-	 * letters and digits (coupon FIRSTWOOD15, SKU MIR-MHC-001, tracking
+	 * letters and digits (coupon FIRSTWOOD10, SKU MIR-MHC-001, tracking
 	 * codes), which stay Latin so they can be typed and copied as shown.
 	 *
 	 * @param string $text Text without tags.

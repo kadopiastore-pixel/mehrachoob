@@ -929,8 +929,8 @@ function mw_mix_offer_tile(): string {
 	);
 }
 
-/** Code of the discount shown on the listings (owner 1405/09/09: the first-order 15%, same as the promo bar). */
-const MW_MIX_COUPON = 'firstwood15';
+/** Code of the discount shown on the listings (owner 1405/09/11: the first-order 10%, same as the promo bar). */
+const MW_MIX_COUPON = 'firstwood10';
 
 /**
  * The discount-code tile, or '' when the coupon is gone, off or past its date
@@ -972,7 +972,7 @@ function mw_mix_coupon(): string {
  * first-order code while the coupon is live. */
 
 /** Code shown in the promo bar. */
-const MW_PROMO_COUPON = 'firstwood15';
+const MW_PROMO_COUPON = 'firstwood10';
 
 /*
  * Top bars (owner 1405/09/11): the Flatsome top bar («… · ارسال به سراسر

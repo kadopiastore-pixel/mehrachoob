@@ -20,7 +20,7 @@ final class P1RulesTest extends TestCase {
 
 	public function test_first_order_coupon(): void {
 		$this->assertTrue( CheckoutRules::coupon_allowed( 'FIRSTWOOD15', 0 ) );
-		$this->assertTrue( CheckoutRules::coupon_allowed( ' firstwood15 ', 0 ) );
+		$this->assertTrue( CheckoutRules::coupon_allowed( ' firstwood10 ', 0 ) );
 		$this->assertFalse( CheckoutRules::coupon_allowed( 'FirstWood15', 1 ) );
 		$this->assertFalse( CheckoutRules::coupon_allowed( 'firstwood15', 3 ) );
 		$this->assertTrue( CheckoutRules::coupon_allowed( 'mehra10', 5 ) );
