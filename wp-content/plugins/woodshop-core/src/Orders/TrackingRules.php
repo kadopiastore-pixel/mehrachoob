@@ -62,4 +62,35 @@ final class TrackingRules {
 		}
 		return null;
 	}
+
+	/** Customer-facing steps of an order, in order. */
+	public const STEPS = array( 'ثبت سفارش', 'تأیید پرداخت', 'آماده‌سازی', 'ارسال شد', 'تحویل' );
+
+	/**
+	 * Index of the reached step (0-based) for a WooCommerce status without
+	 * the wc- prefix; -1 for cancelled, refunded or failed orders.
+	 *
+	 * @param string $status Order status.
+	 */
+	public static function step( string $status ): int {
+		$map = array(
+			'pending'    => 0,
+			'on-hold'    => 0,
+			'processing' => 2,
+			self::STATUS => 3,
+			'completed'  => 4,
+		);
+		return $map[ $status ] ?? -1;
+	}
+
+	/**
+	 * Order number typed by a customer: Persian/Arabic digits to Latin, the
+	 * leading # and spaces removed. '' when it is not a number.
+	 *
+	 * @param string $value Raw input.
+	 */
+	public static function clean_order_no( string $value ): string {
+		$value = ltrim( trim( Digits::latin( $value ) ), '#' );
+		return 1 === preg_match( '/^\d{1,10}$/', $value ) ? $value : '';
+	}
 }

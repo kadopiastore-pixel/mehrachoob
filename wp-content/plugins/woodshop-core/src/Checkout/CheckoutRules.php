@@ -15,6 +15,26 @@ use Woodshop\Core\Support\Digits;
 final class CheckoutRules {
 
 	/**
+	 * Discount codes that only work on a customer's first order (owner
+	 * 1405/09/09: FIRSTWOOD15). Lower case, as WooCommerce stores codes.
+	 */
+	public const FIRST_ORDER_COUPONS = array( 'firstwood15' );
+
+	/**
+	 * May this coupon be used, given how many orders the customer already has?
+	 * Codes outside FIRST_ORDER_COUPONS are not this rule's business (true).
+	 *
+	 * @param string $code            Coupon code, any case.
+	 * @param int    $previous_orders Paid or in-progress orders already placed.
+	 */
+	public static function coupon_allowed( string $code, int $previous_orders ): bool {
+		if ( ! in_array( strtolower( trim( $code ) ), self::FIRST_ORDER_COUPONS, true ) ) {
+			return true;
+		}
+		return $previous_orders < 1;
+	}
+
+	/**
 	 * Any common way of typing an Iranian mobile number → "09xxxxxxxxx",
 	 * or null when it is not a mobile number.
 	 * Accepts Persian/Arabic digits, spaces, dashes, brackets and the

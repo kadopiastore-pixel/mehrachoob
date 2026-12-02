@@ -72,8 +72,8 @@ final class Fields {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function locale_fields( $locale ): array {
-		$locale             = (array) $locale;
-		$locale['phone']    = array_merge(
+		$locale          = (array) $locale;
+		$locale['phone'] = array_merge(
 			(array) ( $locale['phone'] ?? array() ),
 			array(
 				'label'    => __( 'شماره موبایل', 'woodshop-core' ),
@@ -82,6 +82,9 @@ final class Fields {
 				'priority' => 25,
 			)
 		);
+		// Province before city (the city list depends on it), both before the street.
+		$locale['state']    = array_merge( (array) ( $locale['state'] ?? array() ), array( 'priority' => 42 ) );
+		$locale['city']     = array_merge( (array) ( $locale['city'] ?? array() ), array( 'priority' => 44 ) );
 		$locale['postcode'] = array_merge(
 			(array) ( $locale['postcode'] ?? array() ),
 			array( 'label' => __( 'کد پستی ۱۰ رقمی', 'woodshop-core' ) )
@@ -109,6 +112,13 @@ final class Fields {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private static function postcode( array $fields, string $key ): array {
+		$prefix = strstr( $key, '_', true );
+		if ( isset( $fields[ $prefix . '_state' ] ) ) {
+			$fields[ $prefix . '_state' ]['priority'] = 42;
+		}
+		if ( isset( $fields[ $prefix . '_city' ] ) ) {
+			$fields[ $prefix . '_city' ]['priority'] = 44;
+		}
 		if ( isset( $fields[ $key ] ) ) {
 			$fields[ $key ]['label']             = __( 'کد پستی ۱۰ رقمی', 'woodshop-core' );
 			$fields[ $key ]['custom_attributes'] = array(

@@ -80,6 +80,23 @@ final class SmsSettings {
 			'type' => 'sectionend',
 			'id'   => 'ws_sms_title',
 		);
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$result = isset( $_GET['ws_tg'] ) ? sanitize_key( wp_unslash( $_GET['ws_tg'] ) ) : '';
+		$out[]  = array(
+			'type'  => 'title',
+			'id'    => 'ws_tg_title',
+			'title' => __( 'پیام سفارش‌ها در بات بله', 'woodshop-core' ),
+			'desc'  => esc_html( Telegram::status() )
+				. ( 'ok' === $result ? '<br><strong>' . esc_html__( 'پیام آزمایشی فرستاده شد.', 'woodshop-core' ) . '</strong>' : '' )
+				. ( 'fail' === $result ? '<br><strong>' . esc_html__( 'پیام فرستاده نشد؛ خطا بالا نوشته شده.', 'woodshop-core' ) . '</strong>' : '' )
+				. ( 'nochat' === $result ? '<br><strong>' . esc_html__( 'پیامی از شما در بات پیدا نشد. اول در بله به بات خودتان پیام بدهید.', 'woodshop-core' ) . '</strong>' : '' )
+				. '<br><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ws_bot_connect' ), 'ws_bot_connect' ) ) . '">' . esc_html__( 'اتصال به بات', 'woodshop-core' ) . '</a> '
+				. '<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ws_telegram_test' ), 'ws_telegram_test' ) ) . '">' . esc_html__( 'ارسال پیام آزمایشی', 'woodshop-core' ) . '</a>',
+		);
+		$out[]  = array(
+			'type' => 'sectionend',
+			'id'   => 'ws_tg_title',
+		);
 		return $out;
 	}
 

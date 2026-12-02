@@ -18,6 +18,14 @@ use Woodshop\Core\Support\Digits;
 
 final class P1RulesTest extends TestCase {
 
+	public function test_first_order_coupon(): void {
+		$this->assertTrue( CheckoutRules::coupon_allowed( 'FIRSTWOOD15', 0 ) );
+		$this->assertTrue( CheckoutRules::coupon_allowed( ' firstwood15 ', 0 ) );
+		$this->assertFalse( CheckoutRules::coupon_allowed( 'FirstWood15', 1 ) );
+		$this->assertFalse( CheckoutRules::coupon_allowed( 'firstwood15', 3 ) );
+		$this->assertTrue( CheckoutRules::coupon_allowed( 'mehra10', 5 ) );
+	}
+
 	public function test_digits_both_ways(): void {
 		$this->assertSame( '0912 345', Digits::latin( '۰۹۱۲ ٣٤٥' ) );
 		$this->assertSame( '۱۲,۵۰۰,۰۰۰', Digits::persian( '12,500,000' ) );
@@ -65,8 +73,8 @@ final class P1RulesTest extends TestCase {
 	}
 
 	public function test_quiet_hours_tehran(): void {
-		$tz  = new \DateTimeZone( 'Asia/Tehran' );
-		$at  = static fn( string $t ): int => ( new \DateTimeImmutable( $t, $tz ) )->getTimestamp();
+		$tz = new \DateTimeZone( 'Asia/Tehran' );
+		$at = static fn( string $t ): int => ( new \DateTimeImmutable( $t, $tz ) )->getTimestamp();
 		$this->assertSame( $at( '2026-11-27 10:00' ), SmsRules::send_at( $at( '2026-11-27 10:00' ) ) );
 		$this->assertSame( $at( '2026-11-27 21:59' ), SmsRules::send_at( $at( '2026-11-27 21:59' ) ) );
 		$this->assertSame( $at( '2026-11-28 08:00' ), SmsRules::send_at( $at( '2026-11-27 22:00' ) ) );
@@ -77,7 +85,15 @@ final class P1RulesTest extends TestCase {
 	public function test_sms_args_and_retry(): void {
 		$this->assertSame(
 			array( 'مریم رضایی', '1052', 'پست', '-' ),
-			SmsRules::args( 'order_shipped', array( 'name' => 'مریم رضایی', 'order_no' => '1052', 'carrier' => 'پست', 'tracking' => ' ' ) )
+			SmsRules::args(
+				'order_shipped',
+				array(
+					'name'     => 'مریم رضایی',
+					'order_no' => '1052',
+					'carrier'  => 'پست',
+					'tracking' => ' ',
+				)
+			)
 		);
 		$this->assertSame( array(), SmsRules::args( 'unknown', array() ) );
 		$this->assertSame( 60, SmsRules::retry_delay( 1 ) );

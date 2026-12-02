@@ -20,6 +20,17 @@ final class Head {
 		add_filter( 'pre_get_document_title', array( self::class, 'document_title' ), 20 );
 		add_action( 'wp_head', array( self::class, 'print_tags' ), 5 );
 
+		// Sitemap: no UX Builder blocks, no cart/checkout/account pages.
+		add_filter(
+			'wp_sitemaps_post_types',
+			static function ( $types ) {
+				unset( $types['blocks'] );
+				return $types;
+			}
+		);
+		add_filter( 'wp_sitemaps_add_provider', static fn( $provider, $name ) => 'users' === $name ? false : $provider, 10, 2 );
+		add_filter( 'wp_sitemaps_posts_query_args', array( self::class, 'sitemap_exclude' ), 10, 2 );
+
 		// No version banners in public HTML.
 		remove_action( 'wp_head', 'wp_generator' );
 		add_filter( 'woocommerce_generator_tag', '__return_empty_string' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- core WooCommerce hook.
@@ -41,12 +52,53 @@ final class Head {
 		return HomeSeo::title( (string) get_bloginfo( 'name', 'display' ) );
 	}
 
+	/**
+	 * Keep shop system pages out of the sitemap.
+	 *
+	 * @param array<string, mixed> $args      Query args.
+	 * @param string               $post_type Post type.
+	 * @return array<string, mixed>
+	 */
+	public static function sitemap_exclude( $args, $post_type ): array {
+		$args = (array) $args;
+		if ( 'page' === $post_type && function_exists( 'wc_get_page_id' ) ) {
+			$ids                  = array_filter( array( wc_get_page_id( 'cart' ), wc_get_page_id( 'checkout' ), wc_get_page_id( 'myaccount' ) ), static fn( $id ) => $id > 0 );
+			$args['post__not_in'] = array_merge( (array) ( $args['post__not_in'] ?? array() ), $ids );
+		}
+		return $args;
+	}
+
+	/**
+	 * Product description: name, short facts, price and delivery time.
+	 *
+	 * @param \WC_Product $product Product.
+	 */
+	private static function product_description( $product ): string {
+		$facts = wp_strip_all_tags( (string) $product->get_short_description() );
+		$facts = trim( (string) preg_replace( '/\s+/u', ' ', $facts ) );
+		$parts = array( 'خرید ' . $product->get_name() . ' از مهرآچوب' . ( '' !== $facts ? '؛ ' . $facts : '' ) );
+		$price = (int) $product->get_price();
+		if ( $price > 0 ) {
+			$parts[] = 'قیمت ' . number_format( $price ) . ' تومان';
+		}
+		$parts[] = 'onbackorder' === $product->get_stock_status()
+			? 'پیش‌سفارش، آماده‌سازی ۳ هفته‌ی کاری'
+			: 'ارسال ۳ تا ۵ روز کاری به سراسر ایران';
+		return \Woodshop\Core\Support\Digits::persian( implode( '. ', $parts ) . '.' );
+	}
+
 	public static function description(): string {
 		if ( is_front_page() ) {
 			return HomeSeo::description( (string) get_option( 'ws_seo_home_description', '' ) );
 		}
 
 		$text = '';
+		if ( is_singular( 'product' ) && function_exists( 'wc_get_product' ) ) {
+			$product = wc_get_product( get_queried_object_id() );
+			if ( $product ) {
+				return mb_substr( self::product_description( $product ), 0, HomeSeo::MAX_DESCRIPTION );
+			}
+		}
 		if ( is_singular() ) {
 			$post = get_queried_object();
 			if ( $post instanceof WP_Post ) {
@@ -54,6 +106,10 @@ final class Head {
 			}
 		} elseif ( is_category() || is_tag() || is_tax() ) {
 			$text = (string) term_description();
+			$term = get_queried_object();
+			if ( '' === trim( wp_strip_all_tags( $text ) ) && $term instanceof WP_Term ) {
+				$text = \Woodshop\Core\Support\Digits::persian( sprintf( 'خرید %1$s از مهرآچوب؛ %2$d مدل چوبی با عکس واقعی، قیمت و زمان ارسال. ارسال به سراسر ایران.', $term->name, (int) $term->count ) );
+			}
 		}
 
 		$text = wp_strip_all_tags( strip_shortcodes( $text ) );

@@ -46,4 +46,24 @@ final class Digits {
 		}
 		return implode( '', $parts );
 	}
+
+	/** Elements whose content keeps Latin digits (code, data, inputs). */
+	private const RAW = 'script|style|textarea|pre|code|svg|kbd|samp|noscript|template';
+
+	/**
+	 * Persian digits in the visible text of a whole HTML page. Leaves tags,
+	 * attributes, entities and RAW elements alone, plus anything inside an
+	 * element with class `ws-latin`.
+	 *
+	 * @param string $html Page HTML.
+	 */
+	public static function persian_html( string $html ): string {
+		$re  = '#(<(' . self::RAW . ')\b[^>]*>.*?</\2\s*>)|(<([a-z0-9]+)\b[^>]*\bclass="[^"]*\bws-latin\b[^"]*"[^>]*>.*?</\4\s*>)|(<[^>]*>|&\#?[a-zA-Z0-9]+;)|([^<&]+)|([<&])#is';
+		$out = preg_replace_callback(
+			$re,
+			static fn( array $m ): string => isset( $m[6] ) && '' !== $m[6] ? (string) preg_replace( '/(?<=[۰-۹]),(?=[۰-۹]{3})/u', '٬', str_replace( self::LATIN, self::PERSIAN, $m[6] ) ) : $m[0],
+			$html
+		);
+		return null === $out ? $html : $out;
+	}
 }
