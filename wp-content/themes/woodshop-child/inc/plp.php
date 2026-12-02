@@ -49,7 +49,7 @@ add_action(
 		add_action( 'woocommerce_no_products_found', 'mw_plp_bar', 5 );
 		add_action( 'woocommerce_after_shop_loop', 'mw_plp_more', 20 );
 		add_action( 'flatsome_products_after', 'mw_plp_seo_text', 5 );
-		// Tall 2:3 cards need the larger, uncropped image (the 247px crop looks soft).
+		// Square cards use the larger image; the 247px crop looks soft on wide screens.
 		add_filter(
 			'single_product_archive_thumbnail_size',
 			static function () {
@@ -254,6 +254,9 @@ function mw_plp_header(): void {
 	if ( is_search() ) {
 		/* translators: %s: search phrase */
 		$title = sprintf( __( 'نتیجه‌ی جستجو برای «%s»', 'woodshop-child' ), get_search_query() );
+	} elseif ( is_shop() && mw_plp_space() ) {
+		/* translators: %s: room name, e.g. ورودی */
+		$title = sprintf( __( 'همه‌ی محصولات %s', 'woodshop-child' ), mw_plp_space()['name'] );
 	} elseif ( is_shop() ) {
 		$title = __( 'فروشگاه', 'woodshop-child' );
 		$page  = get_post( wc_get_page_id( 'shop' ) );
@@ -274,10 +277,101 @@ function mw_plp_header(): void {
 	}
 	echo '<h1 class="mw-plp-title">' . esc_html( $title ) . '</h1>';
 	if ( '' !== trim( wp_strip_all_tags( $intro ) ) ) {
-		echo '<div class="mw-plp-intro">' . wp_kses_post( wpautop( $intro ) ) . '</div>';
+		// Two lines, the rest behind «بیشتر» (after Tikamoon, owner 1405/09/09).
+		echo '<div class="mw-plp-intro" id="mw-plp-intro">' . wp_kses_post( wpautop( $intro ) ) . '</div>';
+		printf(
+			'<button type="button" class="mw-plp-intro-more" aria-expanded="false" aria-controls="mw-plp-intro" data-less="%2$s" hidden>%1$s</button>',
+			esc_html__( 'بیشتر', 'woodshop-child' ),
+			esc_attr__( 'بستن', 'woodshop-child' )
+		);
 	}
 	echo '</header>';
+	mw_plp_subcats();
 }
+
+/**
+ * The sub-categories as round line icons under the title (after Tikamoon,
+ * owner 1405/09/09). They work as a filter on the same page: ?sub=<child>
+ * on the parent category (JS swaps the grid in place; without JS it is the
+ * same page, filtered). A second tap on the active icon clears it. On a
+ * child category page the icons lead back to the parent, filtered.
+ */
+function mw_plp_subcats(): void {
+	$term = get_queried_object();
+	if ( ! $term instanceof WP_Term || 'product_cat' !== $term->taxonomy || ! function_exists( 'mw_space_icon' ) ) {
+		return;
+	}
+	$args = array(
+		'taxonomy'   => 'product_cat',
+		'hide_empty' => false,
+		'menu_order' => 'ASC', // The order set in Products › Categories.
+	);
+	$kids = get_terms( $args + array( 'parent' => $term->term_id ) );
+	if ( $kids ) {
+		$base   = mw_plp_url( array( 'sub' ) );
+		$active = mw_plp_sub_term( $term );
+	} elseif ( $term->parent ) {
+		$kids   = get_terms( $args + array( 'parent' => $term->parent ) );
+		$base   = (string) get_term_link( (int) $term->parent, 'product_cat' );
+		$active = $term;
+	}
+	if ( ! is_array( $kids ) || ! $kids ) {
+		return;
+	}
+	$items = '';
+	foreach ( $kids as $kid ) {
+		$on     = $active && $kid->term_id === $active->term_id;
+		$items .= sprintf(
+			'<li><a class="mw-plp-sub%1$s" href="%2$s" rel="nofollow"%3$s><span class="mw-plp-sub__icon">%4$s</span><span class="mw-plp-sub__name">%5$s</span></a></li>',
+			$on ? ' is-on' : '',
+			esc_url( $on ? $base : add_query_arg( 'sub', $kid->slug, $base ) ),
+			$on ? ' aria-pressed="true"' : ' aria-pressed="false"',
+			mw_space_icon( $kid->slug ),
+			esc_html( mw_space_short_name( $kid->slug, $kid->name ) )
+		);
+	}
+	printf(
+		'<nav class="mw-plp-subs" aria-label="%1$s"><ul>%2$s</ul></nav>',
+		esc_attr__( 'زیردسته‌ها', 'woodshop-child' ),
+		$items // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	);
+}
+
+/**
+ * The child category picked with ?sub= on its parent's page, or null.
+ *
+ * @param WP_Term $parent Parent category.
+ */
+function mw_plp_sub_term( WP_Term $parent ): ?WP_Term {
+	if ( empty( $_GET['sub'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return null;
+	}
+	$sub = get_term_by( 'slug', sanitize_title( wp_unslash( $_GET['sub'] ) ), 'product_cat' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	return $sub instanceof WP_Term && (int) $sub->parent === (int) $parent->term_id ? $sub : null;
+}
+
+// ?sub=<child>: only that child's products on the parent's page.
+add_action(
+	'pre_get_posts',
+	static function ( $q ) {
+		if ( is_admin() || ! $q->is_main_query() || ! $q->is_tax( 'product_cat' ) || empty( $_GET['sub'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+		$parent = get_term_by( 'slug', (string) $q->get( 'product_cat' ), 'product_cat' );
+		$sub    = $parent instanceof WP_Term ? mw_plp_sub_term( $parent ) : null;
+		if ( ! $sub ) {
+			return;
+		}
+		$tax   = (array) $q->get( 'tax_query' );
+		$tax[] = array(
+			'taxonomy'         => 'product_cat',
+			'field'            => 'term_id',
+			'terms'            => array( $sub->term_id ),
+			'include_children' => true,
+		);
+		$q->set( 'tax_query', $tax );
+	}
+);
 
 /**
  * Category description, part 0 (before <!--more-->) or 1 (after).
@@ -348,6 +442,9 @@ function mw_plp_range_form( string $min_key, string $max_key, string $unit, ?arr
 		$keep .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( (string) $v ) . '">';
 	}
 	$action = strtok( mw_plp_url(), '?' );
+	if ( $range && $range[1] > $range[0] ) {
+		return mw_plp_slider_form( $min_key, $max_key, $unit, $range, $keep, $action );
+	}
 	$ph_min = $range ? mw_fa_digits( number_format( $range[0] ) ) : '';
 	$ph_max = $range ? mw_fa_digits( number_format( $range[1] ) ) : '';
 	return sprintf(
@@ -363,6 +460,56 @@ function mw_plp_range_form( string $min_key, string $max_key, string $unit, ?arr
 		esc_attr( mw_plp_get( $max_key ) ),
 		esc_attr( $ph_max ),
 		esc_html( $unit ),
+		esc_html__( 'اعمال', 'woodshop-child' )
+	);
+}
+
+/**
+ * The range as «کمترین» / «بیشترین» boxes over a two-handle slider, like
+ * Digikala (owner 1405/09/11). The boxes carry the query keys, so typing
+ * works without JS; plp.js keeps boxes and handles in step, writes the
+ * numbers in Persian digits and drops a key left at its end.
+ *
+ * @param string $min_key Query key for the lower value.
+ * @param string $max_key Query key for the upper value.
+ * @param string $unit    Unit label.
+ * @param array  $range   Lowest and highest value on this page.
+ * @param string $keep    Hidden inputs for the other filters.
+ * @param string $action  Form action.
+ */
+function mw_plp_slider_form( string $min_key, string $max_key, string $unit, array $range, string $keep, string $action ): string {
+	$step = (int) max( 1, 10 ** floor( log10( max( 1, ( $range[1] - $range[0] ) / 100 ) ) ) );
+	$lo   = intdiv( $range[0], $step ) * $step;
+	$hi   = (int) ( ceil( $range[1] / $step ) * $step );
+	$a    = '' !== mw_plp_get( $min_key ) ? max( $lo, min( $hi, (int) mw_plp_get( $min_key ) ) ) : $lo;
+	$b    = '' !== mw_plp_get( $max_key ) ? max( $a, min( $hi, (int) mw_plp_get( $max_key ) ) ) : $hi;
+	$pct  = static fn( int $v ): string => (string) round( ( $v - $lo ) * 100 / max( 1, $hi - $lo ), 2 );
+	$num  = static fn( int $v ): string => mw_fa_digits( number_format( $v ) );
+	$box = static fn( string $key, string $label, int $v ): string => sprintf(
+		'<label class="mw-plp-box"><span class="mw-plp-box__label">%1$s</span><span class="mw-plp-box__field"><input type="text" inputmode="numeric" name="%2$s" value="%3$s" data-box="%4$s" autocomplete="off"><em>%5$s</em></span></label>',
+		esc_html( $label ),
+		esc_attr( $key ),
+		esc_attr( $num( $v ) ),
+		$key === $min_key ? 'min' : 'max',
+		esc_html( $unit )
+	);
+	return sprintf(
+		'<form class="mw-plp-range mw-plp-range--slider" method="get" action="%1$s" data-lo="%2$d" data-hi="%3$d">%4$s<div class="mw-plp-boxes">%5$s%6$s</div><div class="mw-plp-slider" style="--a:%7$s%%;--b:%8$s%%"><span class="mw-plp-slider__track"><span class="mw-plp-slider__fill"></span></span><input type="range" min="%2$d" max="%3$d" step="%9$d" value="%10$d" aria-label="%11$s" tabindex="-1"><input type="range" min="%2$d" max="%3$d" step="%9$d" value="%12$d" aria-label="%13$s" tabindex="-1"></div><p class="mw-plp-slider__ends"><span>%14$s</span><span>%15$s</span></p><button type="submit" class="mw-plp-apply">%16$s</button></form>',
+		esc_url( $action ),
+		$lo,
+		$hi,
+		$keep, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped hidden inputs.
+		$box( $min_key, __( 'کمترین', 'woodshop-child' ), $a ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $box.
+		$box( $max_key, __( 'بیشترین', 'woodshop-child' ), $b ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $box.
+		esc_attr( $pct( $a ) ),
+		esc_attr( $pct( $b ) ),
+		$step,
+		$a,
+		esc_attr__( 'کمترین', 'woodshop-child' ),
+		$b,
+		esc_attr__( 'بیشترین', 'woodshop-child' ),
+		esc_html( $num( $lo ) ),
+		esc_html( $num( $hi ) ),
 		esc_html__( 'اعمال', 'woodshop-child' )
 	);
 }
@@ -534,3 +681,354 @@ function mw_plp_more(): void {
 	}
 	echo '</div>';
 }
+
+/* ---- All products of one room: /shop/?space=key (owner 1405/09/09) ---- */
+
+/**
+ * The room asked for on the shop page, or null.
+ *
+ * @return array|null
+ */
+function mw_plp_space(): ?array {
+	if ( empty( $_GET['space'] ) || ! function_exists( 'mw_space_map' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return null;
+	}
+	$key = sanitize_key( wp_unslash( $_GET['space'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	return mw_space_map()[ $key ] ?? null;
+}
+
+add_action(
+	'pre_get_posts',
+	static function ( $q ) {
+		if ( is_admin() || ! $q->is_main_query() || ! $q->is_post_type_archive( 'product' ) ) {
+			return;
+		}
+		$space = mw_plp_space();
+		if ( ! $space ) {
+			return;
+		}
+		$tax   = (array) $q->get( 'tax_query' );
+		$tax[] = array(
+			'taxonomy'         => 'product_cat',
+			'field'            => 'slug',
+			'terms'            => $space['cats'],
+			'include_children' => true,
+		);
+		$q->set( 'tax_query', $tax );
+	}
+);
+
+// A filtered copy of the shop: keep it out of the index.
+add_filter(
+	'wp_robots',
+	static function ( $robots ) {
+		if ( ( function_exists( 'is_shop' ) && is_shop() && mw_plp_space() ) || ( is_tax( 'product_cat' ) && ! empty( $_GET['sub'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$robots['noindex'] = true;
+			$robots['follow']  = true;
+		}
+		return $robots;
+	}
+);
+
+/* ---- Mixed grid (after Tikamoon's mobile listing, owner 1405/09/09) -------------
+ * On every listing page (categories, shop, search, space pages): two cards,
+ * then one big card across two columns (two rows on desktop), a card and an
+ * offer tile, and so on. 16 products a page: big cards (phones only) at the
+ * 3rd and 11th product, offer tiles before the 5th and the 14th. That fills
+ * whole rows on phones (16 + 2 + 2 = 20 cells, 2 columns) and on desktop
+ * (16 + 2 = 18 cells, 3 columns), so «مشاهده‌ی بیشتر» never leaves a gap.
+ */
+
+const MW_MIX_BIG      = array( 2, 10 );
+const MW_MIX_OFFER    = array( 4, 13 ); // Second row, beside products, never the first (owner 1405/09/09).
+const MW_MIX_PER_PAGE = 16;
+
+add_filter(
+	'loop_shop_per_page',
+	static function ( $n ) {
+		return mw_plp_is() || is_search() ? MW_MIX_PER_PAGE : $n;
+	},
+	30
+);
+
+/** Products on the page now being drawn (the last page may be short). */
+function mw_mix_count_here(): int {
+	$per   = max( 1, (int) wc_get_loop_prop( 'per_page' ) );
+	$total = (int) wc_get_loop_prop( 'total' );
+	$page  = max( 1, (int) wc_get_loop_prop( 'current_page' ) );
+	return max( 0, min( $per, $total - ( $page - 1 ) * $per ) );
+}
+
+/** Is this loop a listing that gets the mixed grid? */
+function mw_mix_on(): bool {
+	if ( ! empty( $GLOBALS['mw_mix_force'] ) ) {
+		return true;
+	}
+	if ( is_admin() || ( function_exists( 'is_product' ) && is_product() ) ) {
+		return false;
+	}
+	return mw_plp_is() || ( is_search() && 'product' === get_query_var( 'post_type' ) );
+}
+
+add_filter(
+	'woocommerce_product_loop_start',
+	static function ( $html ) {
+		if ( ! mw_mix_on() ) {
+			return $html;
+		}
+		$GLOBALS['mw_mix_i']      = -1;
+		$GLOBALS['mw_mix_active'] = true;
+		return preg_replace( '/class="products\b/', 'class="products mw-mix', (string) $html, 1 );
+	},
+	20
+);
+
+add_filter(
+	'woocommerce_product_loop_end',
+	static function ( $html ) {
+		// A short list (fewer than five products) still gets the offer tile, at its end.
+		$shown = (int) ( $GLOBALS['mw_mix_i'] ?? -1 ) + 1;
+		$tile  = '';
+		if ( ! empty( $GLOBALS['mw_mix_active'] ) && $shown > 0 && $shown <= MW_MIX_OFFER[0] && (int) wc_get_loop_prop( 'current_page' ) <= 1 ) {
+			$GLOBALS['mw_mix_i'] = MW_MIX_OFFER[0];
+			$tile                = mw_mix_offer_tile();
+		}
+		$GLOBALS['mw_mix_active'] = false;
+		return $tile . $html;
+	}
+);
+
+// Count the cards; the offer tile goes in before the fifth.
+add_filter(
+	'wc_get_template_part',
+	static function ( $template, $slug, $name ) {
+		if ( 'content' === $slug && 'product' === $name && ! empty( $GLOBALS['mw_mix_active'] ) ) {
+			$i = ++$GLOBALS['mw_mix_i'];
+			if ( in_array( $i, MW_MIX_OFFER, true ) && $i < mw_mix_count_here() ) {
+				echo mw_mix_offer_tile(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			}
+		}
+		return $template;
+	},
+	10,
+	3
+);
+
+/** Is the card being drawn now a big one? */
+function mw_mix_is_big(): bool {
+	$i = (int) ( $GLOBALS['mw_mix_i'] ?? -1 );
+	// Not so close to the end of a short last page that it would stand alone.
+	return ! empty( $GLOBALS['mw_mix_active'] ) && in_array( $i, MW_MIX_BIG, true ) && $i + 4 <= mw_mix_count_here();
+}
+
+add_filter(
+	'woocommerce_post_class',
+	static function ( $classes ) {
+		if ( mw_mix_is_big() ) {
+			$classes[] = 'mw-big';
+		}
+		return $classes;
+	}
+);
+
+// The big card's label: «پیشنهاد ما» for hand-picked products, else «پرفروش‌ترین» once it has sold.
+add_action(
+	'flatsome_woocommerce_shop_loop_images',
+	static function () {
+		global $product;
+		if ( ! mw_mix_is_big() || ! $product instanceof WC_Product ) {
+			return;
+		}
+		$label = $product->get_total_sales() > 0 && $product->get_menu_order() >= 0 ? __( 'پرفروش‌ترین', 'woodshop-child' ) : __( 'پیشنهاد ما', 'woodshop-child' );
+		echo '<span class="mw-big__label">' . esc_html( $label ) . '</span>';
+	},
+	25
+);
+
+// In the default order, hand-picked products, then best sellers, take the big places.
+add_filter(
+	'the_posts',
+	static function ( $posts, $q ) {
+		if ( is_admin() || ! $q->is_main_query() || count( $posts ) < 3 || ! empty( $_GET['orderby'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return $posts;
+		}
+		if ( ! ( $q->is_post_type_archive( 'product' ) || $q->is_tax( get_object_taxonomies( 'product' ) ) ) ) {
+			return $posts;
+		}
+		// Hand-picked products (menu order below 0, e.g. the ones with clean
+		// photos) come first, then the best sellers.
+		$picks = array();
+		$sales = array();
+		foreach ( $posts as $k => $post ) {
+			if ( (int) $post->menu_order < 0 ) {
+				$picks[ $k ] = (int) $post->menu_order;
+			}
+			$sales[ $k ] = (int) get_post_meta( $post->ID, 'total_sales', true );
+		}
+		asort( $picks );
+		arsort( $sales );
+		$top = array_slice( array_unique( array_merge( array_keys( $picks ), array_keys( array_filter( $sales ) ) ) ), 0, count( MW_MIX_BIG ) );
+		if ( ! $top ) {
+			return $posts;
+		}
+		$picked = array();
+		foreach ( $top as $k ) {
+			$picked[] = $posts[ $k ];
+		}
+		$rest = array_values( array_diff_key( $posts, array_flip( $top ) ) );
+		foreach ( MW_MIX_BIG as $n => $slot ) {
+			if ( isset( $picked[ $n ] ) && $slot <= count( $rest ) ) {
+				array_splice( $rest, $slot, 0, array( $picked[ $n ] ) );
+			} elseif ( isset( $picked[ $n ] ) ) {
+				$rest[] = $picked[ $n ];
+			}
+		}
+		return $rest;
+	},
+	10,
+	2
+);
+
+/** The offer tile: one per page, taking turns page by page. */
+function mw_mix_offer_tile(): string {
+	$offers = apply_filters(
+		'mw_mix_offers',
+		array(
+			array(
+				'eyebrow' => __( 'فروش عمده', 'woodshop-child' ),
+				'title'   => __( 'برای فروشگاه یا پروژه می‌خرید؟', 'woodshop-child' ),
+				'cta'     => __( 'قیمت همکاری بگیرید', 'woodshop-child' ),
+				'url'     => home_url( '/wholesale/' ),
+			),
+			array(
+				'eyebrow' => __( 'ارسال', 'woodshop-child' ),
+				'title'   => __( 'ارسال به سراسر ایران', 'woodshop-child' ),
+				'cta'     => __( 'شیوه‌ی ارسال', 'woodshop-child' ),
+				'url'     => home_url( '/shipping/' ),
+			),
+		)
+	);
+	if ( ! $offers ) {
+		return '';
+	}
+	$page = max( 1, (int) get_query_var( 'paged' ), (int) ( $_GET['product-page'] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$nth  = (int) array_search( (int) ( $GLOBALS['mw_mix_i'] ?? 0 ), MW_MIX_OFFER, true );
+	// While the discount code runs, it takes the first tile of every page.
+	$code = mw_mix_coupon();
+	if ( $code && 0 === $nth ) {
+		return $code;
+	}
+	$turn  = $code ? $page - 1 : ( $page - 1 ) * count( MW_MIX_OFFER ) + $nth;
+	$offer = $offers[ $turn % count( $offers ) ];
+	return sprintf(
+		'<div class="col mw-offer-col"><a class="mw-offer-tile" href="%1$s"><span class="mw-offer-tile__mark" aria-hidden="true"></span><span class="mw-offer-tile__eyebrow">%2$s</span><strong class="mw-offer-tile__title">%3$s</strong><span class="mw-offer-tile__cta">%4$s</span></a></div>',
+		esc_url( $offer['url'] ),
+		esc_html( $offer['eyebrow'] ),
+		esc_html( $offer['title'] ),
+		esc_html( $offer['cta'] )
+	);
+}
+
+/** Code of the discount shown on the listings (owner 1405/09/09: the first-order 15%, same as the promo bar). */
+const MW_MIX_COUPON = 'firstwood15';
+
+/**
+ * The discount-code tile, or '' when the coupon is gone, off or past its date
+ * (then the other offers come back by themselves).
+ */
+function mw_mix_coupon(): string {
+	if ( ! function_exists( 'wc_get_coupon_id_by_code' ) ) {
+		return '';
+	}
+	$id = wc_get_coupon_id_by_code( MW_MIX_COUPON );
+	if ( ! $id || 'publish' !== get_post_status( $id ) ) {
+		return '';
+	}
+	$coupon  = new WC_Coupon( $id );
+	$expires = $coupon->get_date_expires();
+	if ( $expires && $expires->getTimestamp() < time() ) {
+		return '';
+	}
+	$amount = (int) $coupon->get_amount();
+	$title  = 'percent' === $coupon->get_discount_type()
+		/* translators: %s: percent, Persian digits */
+		? sprintf( __( '%s٪ تخفیف برای اولین خرید', 'woodshop-child' ), mw_fa_digits( (string) $amount ) )
+		/* translators: %s: amount in toman, Persian digits */
+		: sprintf( __( '%s تومان تخفیف', 'woodshop-child' ), mw_fa_digits( number_format( $amount ) ) );
+	$code   = strtoupper( $coupon->get_code() );
+	return sprintf(
+		'<div class="col mw-offer-col"><div class="mw-offer-tile mw-offer-tile--code"><span class="mw-offer-tile__mark" aria-hidden="true"></span><span class="mw-offer-tile__eyebrow">%1$s</span><strong class="mw-offer-tile__title">%2$s</strong><span class="mw-offer-tile__code" dir="ltr">%3$s</span><button type="button" class="mw-offer-tile__cta" data-code="%3$s" data-done="%5$s" onclick="var b=this;(navigator.clipboard?navigator.clipboard.writeText(b.dataset.code):Promise.reject()).then(function(){b.textContent=b.dataset.done;}).catch(function(){window.prompt(b.textContent,b.dataset.code);});">%4$s</button></div></div>',
+		esc_html__( 'با کد تخفیف', 'woodshop-child' ),
+		esc_html( $title ),
+		esc_attr( $code ),
+		esc_html__( 'کپی کد', 'woodshop-child' ),
+		esc_attr__( 'کپی شد', 'woodshop-child' )
+	);
+}
+
+
+/* ---- Black promo bar under the menu (after Tikamoon, owner 1405/09/09) ----
+ * Listing and space pages only; it scrolls away with the page. Shows the
+ * first-order code while the coupon is live. */
+
+/** Code shown in the promo bar. */
+const MW_PROMO_COUPON = 'firstwood15';
+
+/*
+ * Top bars (owner 1405/09/11): the Flatsome top bar («… · ارسال به سراسر
+ * ایران») is gone, so there is one dark bar, the first-order code:
+ *  - desktop: above the header, on every page;
+ *  - mobile: above the header on the homepage, under the header and menu
+ *    elsewhere.
+ * It is printed in both places; CSS shows the right one. Not on cart,
+ * checkout or account pages.
+ */
+add_filter( 'theme_mod_topbar_show', '__return_false' );
+
+/**
+ * The promo bar HTML, or '' when the coupon is missing, expired or not a percent.
+ *
+ * @param string $where top|under.
+ */
+function mw_promo_bar( string $where ): string {
+	if ( ! function_exists( 'wc_get_coupon_id_by_code' ) || is_cart() || is_checkout() || is_account_page() ) {
+		return '';
+	}
+	$id = wc_get_coupon_id_by_code( MW_PROMO_COUPON );
+	if ( ! $id || 'publish' !== get_post_status( $id ) ) {
+		return '';
+	}
+	$coupon  = new WC_Coupon( $id );
+	$expires = $coupon->get_date_expires();
+	if ( $expires && $expires->getTimestamp() < time() || 'percent' !== $coupon->get_discount_type() ) {
+		return '';
+	}
+	$code = strtoupper( $coupon->get_code() );
+	return sprintf(
+		'<div class="mw-promo mw-promo--%5$s"><p class="mw-promo__in"><span>%1$s</span> <span class="mw-promo__code" dir="ltr">%2$s</span> <button type="button" class="mw-promo__copy" data-code="%2$s" data-done="%4$s" onclick="var b=this;(navigator.clipboard?navigator.clipboard.writeText(b.dataset.code):Promise.reject()).then(function(){b.textContent=b.dataset.done;}).catch(function(){window.prompt(b.textContent,b.dataset.code);});">%3$s</button></p></div>',
+		esc_html(
+			/* translators: %s: percent in Persian digits */
+			sprintf( __( '%s٪ تخفیف برای اولین خرید با کد', 'woodshop-child' ), mw_fa_digits( (string) (int) $coupon->get_amount() ) )
+		),
+		esc_attr( $code ),
+		esc_html__( 'کپی کد', 'woodshop-child' ),
+		esc_attr__( 'کپی شد', 'woodshop-child' ),
+		esc_attr( $where )
+	);
+}
+add_action(
+	'flatsome_before_header',
+	static function () {
+		echo mw_promo_bar( 'top' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+	},
+	5
+);
+add_action(
+	'flatsome_after_header',
+	static function () {
+		if ( ! is_front_page() ) {
+			echo mw_promo_bar( 'under' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		}
+	},
+	5
+);

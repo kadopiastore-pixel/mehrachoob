@@ -114,3 +114,119 @@
 		sync();
 	});
 })();
+
+/* Listing and space pages on phones: the sticky header slides away while
+ * scrolling down and comes back on the first scroll up (owner 1405/09/09). */
+(function () {
+	if (!document.body.classList.contains('mw-plp') && !document.querySelector('.mw-room')) { return; }
+	var phone = window.matchMedia('(max-width: 849px)');
+	var wrap = document.querySelector('.header-wrapper');
+	if (!wrap) { return; }
+	var last = window.scrollY;
+	var ticking = false;
+	function check() {
+		ticking = false;
+		var y = window.scrollY;
+		if (!phone.matches || y < 160) {
+			wrap.classList.remove('mw-hdr-up');
+		} else if (y > last + 6) {
+			wrap.classList.add('mw-hdr-up');
+		} else if (y < last - 6) {
+			wrap.classList.remove('mw-hdr-up');
+		}
+		if (Math.abs(y - last) > 6) { last = y; }
+	}
+	window.addEventListener('scroll', function () {
+		if (!ticking) { ticking = true; window.requestAnimationFrame(check); }
+	}, { passive: true });
+})();
+
+/* Wishlist: hearts on product cards, a count on the header heart, and the
+ * /wishlist/ page (owner 1405/09/09). Kept in this browser only. */
+(function () {
+	var KEY = 'mw_wish';
+	function read() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+	function write(ids) { try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch (e) {} }
+	function fa(n) { return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
+
+	function sync() {
+		var ids = read();
+		document.querySelectorAll('.mw-wish').forEach(function (b) {
+			var on = ids.indexOf(parseInt(b.dataset.id, 10)) > -1;
+			b.classList.toggle('is-on', on);
+			b.setAttribute('aria-pressed', on ? 'true' : 'false');
+		});
+		document.querySelectorAll('a.mw-hic[aria-label="علاقه‌مندی‌ها"]').forEach(function (a) {
+			var badge = a.querySelector('.mw-wish-count');
+			if (!badge) { badge = document.createElement('span'); badge.className = 'mw-wish-count'; a.appendChild(badge); }
+			var text = ids.length ? fa(ids.length) : '';
+			if (badge.textContent !== text) { badge.textContent = text; }
+			if (badge.hidden !== !ids.length) { badge.hidden = !ids.length; }
+		});
+	}
+
+	document.addEventListener('click', function (e) {
+		var b = e.target.closest('.mw-wish');
+		if (!b) { return; }
+		e.preventDefault();
+		e.stopPropagation();
+		var id = parseInt(b.dataset.id, 10);
+		var ids = read();
+		var i = ids.indexOf(id);
+		if (i > -1) { ids.splice(i, 1); } else { ids.unshift(id); }
+		write(ids);
+		sync();
+	}, true);
+
+	// New cards (show more, the icon filter): give their hearts the saved state.
+	new MutationObserver(function (list) {
+		for (var k = 0; k < list.length; k++) {
+			var nodes = list[k].addedNodes;
+			for (var j = 0; j < nodes.length; j++) {
+				var el = nodes[j];
+				if (el.nodeType === 1 && (el.classList.contains('mw-wish') || el.querySelector('.mw-wish'))) { sync(); return; }
+			}
+		}
+	}).observe(document.body, { childList: true, subtree: true });
+	sync();
+
+	/* The /wishlist/ page. */
+	var box = document.getElementById('mw-wishlist');
+	if (!box) { return; }
+	function render() {
+		var ids = read();
+		if (!ids.length) {
+			box.innerHTML = '<p class="mw-wishlist__note"></p><a class="mw-wishlist__shop"></a>';
+			box.querySelector('p').textContent = box.dataset.empty;
+			var a = box.querySelector('a'); a.href = box.dataset.shop; a.textContent = box.dataset.shopText;
+			return;
+		}
+		fetch('/wp-json/wc/store/v1/products?per_page=100&include=' + ids.join(','), { credentials: 'same-origin' })
+			.then(function (r) { return r.json(); })
+			.then(function (items) {
+				items.sort(function (x, y) { return ids.indexOf(x.id) - ids.indexOf(y.id); });
+				var ul = document.createElement('ul');
+				ul.className = 'mw-wishlist__grid';
+				items.forEach(function (p) {
+					var li = document.createElement('li');
+					li.className = 'mw-wishlist__item';
+					var img = p.images && p.images[0] ? p.images[0] : null;
+					var price = p.prices ? Number(p.prices.price) / Math.pow(10, p.prices.currency_minor_unit || 0) : 0;
+					li.innerHTML = '<a class="mw-wishlist__media"><img alt="" loading="lazy"></a><div class="mw-wishlist__body"><a class="mw-wishlist__name"></a><p class="mw-wishlist__price"></p><button type="button" class="mw-wishlist__remove"></button></div>';
+					var links = li.querySelectorAll('a');
+					links[0].href = links[1].href = p.permalink;
+					if (img) { li.querySelector('img').src = img.thumbnail || img.src; } else { li.querySelector('img').remove(); }
+					links[1].textContent = p.name.replace(/&#8204;/g, '‌');
+					li.querySelector('.mw-wishlist__price').textContent = price ? fa(price.toLocaleString('en-US')) + ' تومان' : '';
+					var rm = li.querySelector('button');
+					rm.textContent = box.dataset.remove;
+					rm.addEventListener('click', function () { write(read().filter(function (x) { return x !== p.id; })); sync(); render(); });
+					ul.appendChild(li);
+				});
+				box.innerHTML = '';
+				box.appendChild(ul);
+			})
+			.catch(function () { box.querySelector('.mw-wishlist__note').textContent = box.dataset.empty; });
+	}
+	render();
+})();

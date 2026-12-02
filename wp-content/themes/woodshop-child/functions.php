@@ -172,3 +172,152 @@ add_filter(
 );
 
 // SEO head tags and homepage schema live in woodshop-core (Woodshop\Core\Seo\Head).
+
+/*
+ * Phone header: the bell (Flatsome "html-4" element, nav_position_text_top) sits beside the menu
+ * button instead of with account and cart (owner 1405/09/09).
+ */
+add_filter(
+	'theme_mod_header_mobile_elements_right',
+	static function ( $items ) {
+		return is_array( $items ) ? array_values( array_diff( $items, array( 'html-4' ) ) ) : $items;
+	}
+);
+add_filter(
+	'theme_mod_header_mobile_elements_left',
+	static function ( $items ) {
+		$items = is_array( $items ) ? $items : array();
+		return in_array( 'html-4', $items, true ) ? $items : array_merge( $items, array( 'html-4' ) );
+	}
+);
+
+/*
+ * Cart and checkout, step by step (owner 1405/09/10): one numbered stepper
+ * (سبد خرید › اطلاعات و ارسال › پرداخت و تأیید), the checkout form in two short
+ * numbered groups, and the extra steps gone: no country field while we only
+ * sell in Iran, the cart updates itself, order notes and coupon fold away.
+ * Styles: assets/css/round5.css («Checkout steps»).
+ */
+
+/**
+ * The stepper. 1 = cart, 2 = checkout, 3 = order received.
+ *
+ * @param int $current Current step.
+ */
+function mw_checkout_steps( int $current ): void {
+	$steps = array(
+		1 => array( __( 'سبد خرید', 'woodshop-child' ), wc_get_cart_url() ),
+		2 => array( __( 'اطلاعات و ارسال', 'woodshop-child' ), wc_get_checkout_url() ),
+		3 => array( __( 'پرداخت و تأیید', 'woodshop-child' ), '' ),
+	);
+	$out = '';
+	foreach ( $steps as $n => $s ) {
+		$state = $n < $current ? 'is-done' : ( $n === $current ? 'is-on' : '' );
+		$inner = '<span class="mw-steps__n">' . esc_html( mw_fa_digits( (string) $n ) ) . '</span><span class="mw-steps__t">' . esc_html( $s[0] ) . '</span>';
+		$out  .= '<li class="' . esc_attr( $state ) . '"' . ( $n === $current ? ' aria-current="step"' : '' ) . '>' . ( $n < $current && $s[1] ? '<a href="' . esc_url( $s[1] ) . '">' . $inner . '</a>' : $inner ) . '</li>';
+	}
+	echo '<ol class="mw-steps" aria-label="' . esc_attr__( 'مراحل خرید', 'woodshop-child' ) . '">' . $out . '</ol>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+}
+add_action( 'woocommerce_before_cart', static fn() => mw_checkout_steps( 1 ), 1 );
+add_action( 'woocommerce_before_checkout_form', static fn() => mw_checkout_steps( 2 ), 0 );
+add_action( 'woocommerce_before_thankyou', static fn() => mw_checkout_steps( 3 ), 1 );
+
+// No country choice while the store only ships inside Iran.
+foreach ( array( 'woocommerce_billing_fields', 'woocommerce_shipping_fields' ) as $mw_hook ) {
+	add_filter(
+		$mw_hook,
+		static function ( $fields ) {
+			if ( ! function_exists( 'WC' ) || count( (array) WC()->countries->get_allowed_countries() ) !== 1 ) {
+				return $fields;
+			}
+			foreach ( array( 'billing_country', 'shipping_country' ) as $key ) {
+				if ( isset( $fields[ $key ] ) ) {
+					$fields[ $key ]['class'][] = 'mw-hidden-field';
+				}
+			}
+			return $fields;
+		},
+		40
+	);
+}
+
+add_action(
+	'wp_footer',
+	static function () {
+		if ( ! function_exists( 'is_cart' ) || ( ! is_cart() && ! is_checkout() ) ) {
+			return;
+		}
+		?>
+<script>
+(function () {
+	// Cart: quantities save themselves; no «بروزرسانی سبد خرید» step.
+	var t;
+	document.addEventListener('change', function (e) {
+		if (!e.target.matches('.woocommerce-cart-form input.qty')) { return; }
+		clearTimeout(t);
+		t = setTimeout(function () {
+			var b = document.querySelector('.woocommerce-cart-form [name="update_cart"]');
+			if (b) { b.disabled = false; b.click(); }
+		}, 600);
+	});
+	// Checkout: two numbered groups. Added here, after WooCommerce has put
+	// the fields in their order, and again whenever it re-orders them.
+	var HEADS = { billing_first_name_field: <?php echo wp_json_encode( __( 'گیرنده', 'woodshop-child' ) ); ?>, billing_state_field: <?php echo wp_json_encode( __( 'نشانی ارسال', 'woodshop-child' ) ); ?> };
+	function heads() {
+		Object.keys(HEADS).forEach(function (id) {
+			var f = document.getElementById(id);
+			if (!f) { return; }
+			var h = document.querySelector('.mw-co-head[data-for="' + id + '"]') || document.createElement('h3');
+			h.className = 'mw-co-head'; h.dataset.for = id; h.textContent = HEADS[id];
+			if (f.previousElementSibling !== h) { f.parentNode.insertBefore(h, f); }
+		});
+	}
+	heads();
+	if (window.jQuery) { window.jQuery(document.body).on('country_to_state_changed updated_checkout', function () { setTimeout(heads, 0); }); }
+	// Cart: the coupon field behind one link.
+	var cf = document.querySelector('form.ux-cart-coupon');
+	if (cf && !document.querySelector('.mw-coupon-toggle')) {
+		var ct = document.createElement('button');
+		ct.type = 'button'; ct.className = 'mw-notes-toggle mw-coupon-toggle';
+		ct.textContent = <?php echo wp_json_encode( __( 'کد تخفیف دارید؟', 'woodshop-child' ) ); ?>;
+		cf.hidden = true; cf.parentNode.insertBefore(ct, cf);
+		ct.addEventListener('click', function () { cf.hidden = false; ct.hidden = true; var i = cf.querySelector('input'); if (i) { i.focus(); } });
+	}
+	// Checkout: order notes behind one link.
+	var notes = document.querySelector('.woocommerce-additional-fields__field-wrapper');
+	if (notes && !document.querySelector('.mw-notes-toggle')) {
+		var a = document.createElement('button');
+		a.type = 'button';
+		a.className = 'mw-notes-toggle';
+		a.textContent = <?php echo wp_json_encode( __( '+ افزودن توضیح برای سفارش', 'woodshop-child' ) ); ?>;
+		notes.hidden = !(notes.querySelector('textarea') || {}).value;
+		notes.parentNode.insertBefore(a, notes);
+		a.hidden = !notes.hidden;
+		a.addEventListener('click', function () { notes.hidden = false; a.hidden = true; var ta = notes.querySelector('textarea'); if (ta) { ta.focus(); } });
+	}
+})();
+</script>
+		<?php
+	},
+	40
+);
+
+/*
+ * Speed (owner 1405/09/10): flatsome-plus loads its PDF invoice libraries
+ * (jsPDF + html2canvas, ~310 KB gzip) and the Jalali date picker on every
+ * page. Only the cart and checkout use them («دریافت پیش فاکتور», extra
+ * checkout fields), so they are dropped elsewhere.
+ */
+add_action(
+	'wp_enqueue_scripts',
+	static function () {
+		if ( is_admin() || ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) ) {
+			return;
+		}
+		foreach ( array( 'jstopdf', 'htmltopdf', 'kamadatepicker' ) as $handle ) {
+			wp_dequeue_script( $handle );
+		}
+		wp_dequeue_style( 'kamadatepickercss' );
+	},
+	1000
+);

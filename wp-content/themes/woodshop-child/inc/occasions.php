@@ -21,6 +21,9 @@ defined( 'ABSPATH' ) || exit;
  * @param string $photo Category slug or att:<attachment-slug>.
  */
 function mw_occasions_photo( string $photo ): int {
+	if ( ctype_digit( $photo ) ) {
+		return (int) $photo; // An attachment ID (UX Builder image picker).
+	}
 	if ( str_starts_with( $photo, 'att:' ) ) {
 		$found = get_posts(
 			array(

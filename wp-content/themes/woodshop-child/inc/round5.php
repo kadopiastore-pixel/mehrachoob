@@ -18,7 +18,9 @@ add_action(
 		$version = wp_get_theme()->get( 'Version' );
 		wp_enqueue_style( 'mw-round5', get_stylesheet_directory_uri() . '/assets/css/round5.css', array( 'woodshop-child' ), $version );
 
-		if ( ! is_front_page() ) {
+		// Front page, and the space pages (their product row uses the same rail).
+		$space = is_page() && has_shortcode( (string) get_post_field( 'post_content', get_queried_object_id() ), 'mw_space' );
+		if ( ! is_front_page() && ! $space ) {
 			return;
 		}
 		wp_enqueue_script(

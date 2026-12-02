@@ -51,6 +51,8 @@ function mw_pcard( WC_Product $product, string $price_html, int $pct = 0 ): stri
 	$badge = $pct > 0 ? '<span class="mw-pcard__badge">' . esc_html( mw_fa_digits( (string) $pct ) ) . '٪</span>' : '';
 	if ( ! $product->is_in_stock() ) {
 		$badge = '<span class="mw-pcard__badge mw-pcard__badge--oos">' . esc_html__( 'ناموجود', 'woodshop-child' ) . '</span>';
+	} elseif ( 'onbackorder' === $product->get_stock_status() ) {
+		$badge = '<span class="mw-pcard__badge mw-pcard__badge--pre">' . esc_html__( 'پیش‌سفارش', 'woodshop-child' ) . '</span>';
 	}
 
 	$add = '';
@@ -153,6 +155,7 @@ function mw_bestsellers_shortcode( $atts ): string {
 			'link_text' => __( 'همه‌ی آینه‌ها', 'woodshop-child' ),
 			'limit'     => 8,
 			'tone'      => 'plain',
+			'ids'       => '', // Product IDs shown first, in this order (e.g. the ones with clean photos).
 		),
 		$atts,
 		'mw_bestsellers'
@@ -170,12 +173,25 @@ function mw_bestsellers_shortcode( $atts ): string {
 	if ( '' !== $atts['cat'] ) {
 		$args['category'] = array( sanitize_title( $atts['cat'] ) );
 	}
+	$pinned = array_values( array_filter( array_map( 'absint', explode( ',', (string) $atts['ids'] ) ) ) );
+	if ( $pinned ) {
+		$args['exclude'] = $pinned;
+	}
 	$products = wc_get_products( $args );
+	// In-stock products first.
+	usort( $products, static fn( $a, $b ) => (int) $b->is_in_stock() <=> (int) $a->is_in_stock() );
+	// Pinned products lead, in the given order, when published and in stock.
+	$lead = array();
+	foreach ( $pinned as $id ) {
+		$p = wc_get_product( $id );
+		if ( $p && 'publish' === $p->get_status() && $p->is_in_stock() ) {
+			$lead[] = $p;
+		}
+	}
+	$products = array_slice( array_merge( $lead, $products ), 0, max( 2, min( 12, (int) $atts['limit'] ) ) );
 	if ( ! $products ) {
 		return '';
 	}
-	// In-stock products first.
-	usort( $products, static fn( $a, $b ) => (int) $b->is_in_stock() <=> (int) $a->is_in_stock() );
 
 	$cards = '';
 	foreach ( $products as $product ) {
@@ -251,11 +267,27 @@ function mw_newin_shortcode( $atts ): string {
 		array(
 			'status'     => 'publish',
 			'visibility' => 'catalog',
-			'limit'      => max( 4, min( 40, (int) $atts['limit'] ) ),
-			'orderby'    => 'date',
+			'limit'      => 120,
+			// Last changed first (owner 1405/09/11): products that just got new photos count as new.
+			'orderby'    => 'modified',
 			'order'      => 'DESC',
 		)
 	);
+	// At most 6 per top category, so every category keeps its tab (owner 1405/09/11).
+	$limit = max( 4, min( 40, (int) $atts['limit'] ) );
+	$per   = array();
+	$keep  = array();
+	foreach ( $products as $product ) {
+		$first = (string) array_key_first( mw_top_cats( $product ) );
+		$per[ $first ] = ( $per[ $first ] ?? 0 ) + 1;
+		if ( $per[ $first ] <= 6 ) {
+			$keep[] = $product;
+		}
+		if ( count( $keep ) >= $limit ) {
+			break;
+		}
+	}
+	$products = $keep;
 	if ( ! $products ) {
 		return '';
 	}
@@ -299,31 +331,46 @@ function mw_newin_shortcode( $atts ): string {
 }
 add_shortcode( 'mw_newin', 'mw_newin_shortcode' );
 
+/** Zoom icon on the reel product cards, like Walnut Addicted's: the card opens the product (owner 1405/09/11). */
+function mw_reel_bag_icon(): string {
+	return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6M10.5 7.8v5.4M7.8 10.5h5.4"/></svg>';
+}
+
 /**
- * Reference cards for [mw_reels] (owner, round 12e): the four Walnut
- * Addicted videos, played from their own CDN (not copied to this site) and
- * shown as a brief for the client to buy those pieces and shoot videos like
- * them. Public during the pre-launch demo; set ref="0" before launch.
+ * Walnut Addicted cards for [mw_reels] (owner, round 12e; 1405/09/10: we
+ * resell these pieces): 480p copies of their videos hosted here for speed,
+ * each card linking to the piece on walnutaddicted.com. ref="0" switches
+ * back to the site's own reels.
  */
 function mw_reels_ref_cards(): string {
-	$cdn   = 'https://walnutaddicted.com/cdn/shop/videos/c/vp/';
-	$shop  = 'https://walnutaddicted.com/products/';
+	$shop = 'https://walnutaddicted.com/products/';
+	// Video, poster and thumbnail attachments: the 480p copies saved to this
+	// site for speed (owner 1405/09/10, we resell these pieces).
 	$items = array(
-		array( '7f1990598bd94ce8b806265a2e710333/7f1990598bd94ce8b806265a2e710333.HD-1080p-7.2Mbps-64566284.mp4', 'wobbling-guy-wooden-car-diffuser', 'Wobbling Guy Wooden Car Diffuser' ),
-		array( '5f6c3f59593d4a64adc21f96cbd72961/5f6c3f59593d4a64adc21f96cbd72961.HD-1080p-7.2Mbps-62866043.mp4', 'minimalist-walnut-phone-stand', 'Standly Minimalist Walnut Phone Stand' ),
-		array( 'b16df56261394f548b6b963d917a3115/b16df56261394f548b6b963d917a3115.HD-1080p-7.2Mbps-64892419.mp4', 'aurelo-premium-solid-wood-headphone-stand', 'Aurelo Solid Wood Headphone Stand' ),
-		array( 'a3e7741f6bec4116b1836356a0f6193f/a3e7741f6bec4116b1836356a0f6193f.HD-1080p-7.2Mbps-66100294.mp4', 'handcrafted-cat-shaped-black-walnut-photo-frame-for-kids-pets', 'Kitty Walnut Photo Frame' ),
+		array( 537, 538, 539, 'wobbling-guy-wooden-car-diffuser', 'Wobbling Guy Wooden Car Diffuser', '$30.95' ),
+		array( 540, 541, 542, 'minimalist-walnut-phone-stand', 'Standly Minimalist Walnut Phone Stand', '$14.95' ),
+		array( 543, 544, 545, 'aurelo-premium-solid-wood-headphone-stand', 'Aurelo Solid Wood Headphone Stand', '$114.95' ),
+		array( 546, 547, 548, 'handcrafted-cat-shaped-black-walnut-photo-frame-for-kids-pets', 'Kitty Walnut Photo Frame', '$59.95' ),
 	);
 	$cards = '';
 	foreach ( $items as $item ) {
-		$link   = $shop . $item[1];
+		$video = wp_get_attachment_url( $item[0] );
+		if ( ! $video ) {
+			continue;
+		}
+		$poster = wp_get_attachment_image_url( $item[1], 'medium_large' );
+		$thumb  = wp_get_attachment_image_url( $item[2], 'thumbnail' );
+		$link   = $shop . $item[3];
 		$cards .= sprintf(
-			'<li class="mw-reel mw-reel--ref"><a class="mw-reel__media" href="%1$s" target="_blank" rel="noopener noreferrer nofollow" tabindex="-1" aria-hidden="true"><span class="mw-reel__badge">%4$s</span><video class="mw-reel__video" muted loop playsinline preload="metadata"><source src="%2$s#t=0.1" type="video/mp4"></video></a><a class="mw-reel__prod" href="%1$s" target="_blank" rel="noopener noreferrer nofollow"><span class="mw-reel__info"><span class="mw-reel__name" dir="ltr">%3$s</span><span class="mw-reel__price">%5$s</span></span><span class="mw-reel__go" aria-hidden="true">←</span></a></li>',
+			'<li class="mw-reel mw-reel--ref"><a class="mw-reel__media" href="%1$s" target="_blank" rel="noopener noreferrer nofollow" tabindex="-1" aria-hidden="true"><video class="mw-reel__video" muted loop playsinline preload="none"%2$s><source src="%3$s" type="video/mp4"></video></a><a class="mw-reel__prod" href="%1$s" target="_blank" rel="noopener noreferrer nofollow"><span class="mw-reel__thumb mw-reel__thumb--bg" style="background-image:url(%4$s)" aria-hidden="true"></span><span class="mw-reel__info"><span class="mw-reel__name" dir="ltr">%5$s</span><span class="mw-reel__price"><bdi dir="ltr" class="ws-latin">%6$s</bdi> · %7$s</span></span><span class="mw-reel__go" aria-hidden="true">%8$s</span></a></li>',
 			esc_url( $link ),
-			esc_url( $cdn . $item[0] ),
-			esc_html( $item[2] ),
-			esc_html__( 'نمونه‌ی مرجع', 'woodshop-child' ),
-			esc_html__( 'Walnut Addicted · نمونه برای تولید ویدئو', 'woodshop-child' )
+			$poster ? ' poster="' . esc_url( $poster ) . '"' : '',
+			esc_url( $video ),
+			esc_url( (string) $thumb ),
+			esc_html( $item[4] ),
+			esc_html( $item[5] ),
+			esc_html__( 'Walnut Addicted', 'woodshop-child' ),
+			mw_reel_bag_icon()
 		);
 	}
 	return $cards;
@@ -358,7 +405,7 @@ function mw_reels_shortcode( $atts ): string {
 	$ref   = '1' === (string) $atts['ref'] || ( 'admin' === (string) $atts['ref'] && current_user_can( 'manage_woocommerce' ) );
 	$cards = $ref ? mw_reels_ref_cards() : '';
 	foreach ( $ref ? array() : array_filter( array_map( 'trim', explode( ';', (string) $atts['items'] ) ) ) as $item ) {
-		$parts   = array_map( 'intval', explode( ':', $item ) );
+		$parts   = array_map( 'intval', preg_split( '/[:|]/', $item ) );
 		$video   = wp_get_attachment_url( $parts[0] ?? 0 );
 		$poster  = wp_get_attachment_image_url( $parts[1] ?? 0, 'medium_large' );
 		$product = wc_get_product( $parts[2] ?? 0 );
@@ -367,7 +414,7 @@ function mw_reels_shortcode( $atts ): string {
 		}
 		$link   = $product->get_permalink();
 		$cards .= sprintf(
-			'<li class="mw-reel"><a class="mw-reel__media" href="%1$s" tabindex="-1" aria-hidden="true"><video class="mw-reel__video" muted loop playsinline preload="none"%2$s><source src="%3$s" type="video/mp4"></video></a><a class="mw-reel__prod" href="%1$s">%4$s<span class="mw-reel__info"><span class="mw-reel__name">%5$s</span><span class="mw-reel__price">%6$s</span></span><span class="mw-reel__go" aria-hidden="true">←</span></a></li>',
+			'<li class="mw-reel"><a class="mw-reel__media" href="%1$s" tabindex="-1" aria-hidden="true"><video class="mw-reel__video" muted loop playsinline preload="none"%2$s><source src="%3$s" type="video/mp4"></video></a><a class="mw-reel__prod" href="%1$s">%4$s<span class="mw-reel__info"><span class="mw-reel__name">%5$s</span><span class="mw-reel__price">%6$s</span></span><span class="mw-reel__go" aria-hidden="true">%7$s</span></a></li>',
 			esc_url( $link ),
 			$poster ? ' poster="' . esc_url( $poster ) . '"' : '',
 			esc_url( $video ),
@@ -380,7 +427,8 @@ function mw_reels_shortcode( $atts ): string {
 				)
 			),
 			esc_html( $product->get_name() ),
-			wp_kses_post( $product->get_price_html() )
+			wp_kses_post( $product->get_price_html() ),
+			mw_reel_bag_icon()
 		);
 	}
 	if ( '' === $cards ) {

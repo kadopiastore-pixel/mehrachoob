@@ -95,11 +95,11 @@
 .mw-plp-chip:hover { border-color: var(--mw-ink); }
 .mw-plp-clear { margin-inline-start: 6px; font-size: 14px; color: var(--mw-muted); text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---- Grid: tall photos, more air ---- */
+/* ---- Grid: square photos (owner 1405/09/09), more air ---- */
 .mw-plp .products.row { margin-top: 6px; }
 .mw-plp .products .product-small.col { padding-bottom: 34px; }
-.mw-plp .product-small .box-image > div:not(.image-tools) > a { aspect-ratio: 2 / 3; }
-.mw-plp .product-small .box-image .image-cover { padding-top: 150% !important; }
+.mw-plp .product-small .box-image > div:not(.image-tools) > a { aspect-ratio: 1 / 1; }
+.mw-plp .product-small .box-image .image-cover { padding-top: 100% !important; }
 
 /* ---- Show more ---- */
 .mw-plp-more { display: grid; justify-items: center; gap: 12px; margin: 18px 0 8px; }
@@ -153,3 +153,90 @@ body.mw-plp-js .woocommerce-pagination { display: none; }
 	.mw-plp-range { min-width: 0; }
 	.mw-plp .products .product-small.col { padding-bottom: 22px; }
 }
+
+/* ---- Intro in two lines + sub-category icons (after Tikamoon, owner 1405/09/09) ---- */
+.mw-plp-intro.is-clamped { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mw-plp-intro.is-clamped p { margin: 0; display: inline; }
+.mw-plp-intro-more { margin: 6px 0 0; padding: 0; min-height: 40px; border: 0; background: none; color: var(--mw-ink); font: 600 15px var(--mw-font); text-decoration: underline; text-underline-offset: 5px; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.mw-plp-subs { margin: 0 0 30px; }
+.mw-plp-subs ul { display: flex; justify-content: center; gap: 28px; margin: 0; padding: 0; list-style: none; }
+.mw-plp-subs li { margin: 0; flex: none; }
+.mw-plp-sub { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 104px; color: var(--mw-ink); text-align: center; }
+.mw-plp-sub__icon { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: #f5ebe4; transition: background 0.25s ease, box-shadow 0.25s ease; }
+.mw-plp-sub__icon .mw-room__icon { width: 40px; height: 40px; color: var(--mw-terracotta, #b0491f); opacity: 1; }
+.mw-plp-sub__name { font-size: 14px; line-height: 1.6; }
+.mw-plp-sub:hover .mw-plp-sub__icon { background: #eedccf; }
+.mw-plp-sub.is-on .mw-plp-sub__icon { background: #fff; box-shadow: 0 0 0 1.5px var(--mw-terracotta, #b0491f); }
+.mw-plp-sub.is-on .mw-plp-sub__name { font-weight: 700; }
+@media (max-width: 849px) {
+	.mw-plp-subs { margin: 0 -16px 22px; }
+	.mw-plp-subs ul { justify-content: flex-start; gap: 14px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+	.mw-plp-subs ul::-webkit-scrollbar { display: none; }
+	.mw-plp-sub { width: 84px; gap: 8px; }
+	.mw-plp-sub__icon { width: 72px; height: 72px; }
+	.mw-plp-sub__icon .mw-room__icon { width: 34px; height: 34px; }
+	.mw-plp-sub__name { font-size: 13px; }
+	.mw-plp-intro-more { font-size: 14px; }
+}
+
+/* ---- Desktop header after Tikamoon (owner 1405/09/09): the whole intro,
+ * the sub-category icons in one row with the name beside each circle. ---- */
+@media (min-width: 850px) {
+	.mw-plp-intro { max-width: 1000px; }
+	.mw-plp-intro.is-clamped { display: block; -webkit-line-clamp: unset; overflow: visible; }
+	.mw-plp-intro.is-clamped p { display: block; }
+	.mw-plp-head { padding-bottom: 26px; }
+	.mw-plp-subs { margin: 0 0 28px; }
+	.mw-plp-subs ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: stretch; gap: 24px; }
+	.mw-plp-sub { flex-direction: row; width: auto; gap: 18px; text-align: start; }
+	.mw-plp-sub__icon { flex: none; width: 92px; height: 92px; }
+	.mw-plp-sub__icon .mw-room__icon { width: 42px; height: 42px; }
+	.mw-plp-sub__name { font-size: 16px; }
+}
+
+/* Sub-category icons centred (owner 1405/09/09). */
+@media (min-width: 850px) {
+	.mw-plp-subs ul { display: flex; justify-content: center; gap: 56px; }
+}
+@media (max-width: 849px) {
+	.mw-plp-subs ul { justify-content: center; gap: 8px; }
+	.mw-plp-sub { width: 80px; }
+	.mw-plp-sub__icon { width: 68px; height: 68px; }
+	.mw-plp-sub__name { font-size: 12.5px; }
+}
+
+/* ---- Range as a two-handle slider (owner 1405/09/11) ---- */
+.mw-plp-range--slider { display: block; min-width: 300px; }
+.mw-plp-slider { position: relative; height: 32px; margin: 6px 10px 4px; direction: rtl; }
+.mw-plp-slider__track { position: absolute; inset: 14px 0 auto; height: 4px; border-radius: 4px; background: var(--mw-line); }
+.mw-plp-slider__fill { position: absolute; inset-block: 0; inset-inline-start: var(--a); inset-inline-end: calc(100% - var(--b)); border-radius: 4px; background: var(--mw-terracotta, #b0491f); }
+.mw-plp-slider input[type="range"] {
+	position: absolute; inset: 0; width: 100%; height: 32px; margin: 0; padding: 0; border: 0;
+	background: none; box-shadow: none; direction: rtl; pointer-events: none;
+	-webkit-appearance: none; appearance: none;
+}
+.mw-plp-slider input[type="range"]::-webkit-slider-runnable-track { height: 32px; background: none; border: 0; }
+.mw-plp-slider input[type="range"]::-moz-range-track { height: 32px; background: none; border: 0; }
+.mw-plp-slider input[type="range"]::-webkit-slider-thumb {
+	-webkit-appearance: none; pointer-events: auto; width: 24px; height: 24px; margin-top: 4px;
+	border: 2px solid var(--mw-terracotta, #b0491f); border-radius: 50%; background: #fff;
+	box-shadow: 0 2px 6px rgba(30, 13, 5, 0.18); cursor: grab;
+}
+.mw-plp-slider input[type="range"]::-moz-range-thumb {
+	pointer-events: auto; width: 20px; height: 20px; border: 2px solid var(--mw-terracotta, #b0491f);
+	border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(30, 13, 5, 0.18); cursor: grab;
+}
+.mw-plp-slider input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.1); }
+.mw-plp-slider input[type="range"]:focus-visible { outline: none; }
+.mw-plp-slider input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--mw-ink); outline-offset: 2px; }
+.mw-plp-slider input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--mw-ink); outline-offset: 2px; }
+.mw-plp-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+.mw-plp-box { display: grid; gap: 6px; margin: 0; font-weight: 400; }
+.mw-plp-box__label { font-size: 12.5px; color: var(--mw-muted); }
+.mw-plp-box__field { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border: 1px solid var(--mw-line); border-radius: 8px; background: #fff; transition: border-color 0.2s ease; }
+.mw-plp-box__field:focus-within { border-color: var(--mw-ink); }
+html .mw-plp-box__field input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: 15px; font-weight: 600; color: var(--mw-ink); direction: rtl; text-align: start; }
+.mw-plp-box__field em { flex: none; font-style: normal; font-size: 12px; color: var(--mw-muted); }
+.mw-plp-slider__ends { display: flex; justify-content: space-between; margin: 2px 10px 14px; font-size: 12px; color: var(--mw-muted); }
+.mw-plp-range--slider .mw-plp-apply { width: 100%; }
+@media (max-width: 849px) { .mw-plp-range--slider { min-width: 0; } }
