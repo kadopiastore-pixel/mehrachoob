@@ -3,6 +3,7 @@
  * Plugin Name:       Woodshop Core (Mehra Wood)
  * Description:       All custom business logic for mehrachoob.com: catalog, pricing, inventory, intake agent, wholesale (PRD §2.3).
  * Version:           0.1.0
+ * Author:            Mo0one Tavakol
  * Requires at least: 6.8
  * Requires PHP:      8.2
  * Requires Plugins:  woocommerce

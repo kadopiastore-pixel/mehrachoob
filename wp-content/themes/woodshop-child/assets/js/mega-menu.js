@@ -217,7 +217,7 @@
 					links[0].href = links[1].href = p.permalink;
 					if (img) { li.querySelector('img').src = img.thumbnail || img.src; } else { li.querySelector('img').remove(); }
 					links[1].textContent = p.name.replace(/&#8204;/g, '‌');
-					li.querySelector('.mw-wishlist__price').textContent = price ? fa(price.toLocaleString('en-US')) + ' تومان' : '';
+					li.querySelector('.mw-wishlist__price').textContent = price ? fa(price.toLocaleString('en-US')).replace(/,/g, '٬') + ' تومان' : '';
 					var rm = li.querySelector('button');
 					rm.textContent = box.dataset.remove;
 					rm.addEventListener('click', function () { write(read().filter(function (x) { return x !== p.id; })); sync(); render(); });

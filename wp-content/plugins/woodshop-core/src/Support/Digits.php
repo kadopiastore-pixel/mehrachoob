@@ -61,9 +61,26 @@ final class Digits {
 		$re  = '#(<(' . self::RAW . ')\b[^>]*>.*?</\2\s*>)|(<([a-z0-9]+)\b[^>]*\bclass="[^"]*\bws-latin\b[^"]*"[^>]*>.*?</\4\s*>)|(<[^>]*>|&\#?[a-zA-Z0-9]+;)|([^<&]+)|([<&])#is';
 		$out = preg_replace_callback(
 			$re,
-			static fn( array $m ): string => isset( $m[6] ) && '' !== $m[6] ? (string) preg_replace( '/(?<=[۰-۹]),(?=[۰-۹]{3})/u', '٬', str_replace( self::LATIN, self::PERSIAN, $m[6] ) ) : $m[0],
+			static fn( array $m ): string => isset( $m[6] ) && '' !== $m[6] ? self::persian_text( $m[6] ) : $m[0],
 			$html
 		);
 		return null === $out ? $html : $out;
+	}
+
+	/**
+	 * Persian digits in plain text, except inside codes that mix Latin
+	 * letters and digits (coupon FIRSTWOOD15, SKU MIR-MHC-001, tracking
+	 * codes), which stay Latin so they can be typed and copied as shown.
+	 *
+	 * @param string $text Text without tags.
+	 */
+	public static function persian_text( string $text ): string {
+		$out = preg_replace_callback(
+			'/[A-Za-z0-9_\-]*[0-9][A-Za-z0-9_\-]*/',
+			static fn( array $m ): string => preg_match( '/[A-Za-z]/', $m[0] ) ? $m[0] : str_replace( self::LATIN, self::PERSIAN, $m[0] ),
+			$text
+		);
+		$out = null === $out ? str_replace( self::LATIN, self::PERSIAN, $text ) : $out;
+		return (string) preg_replace( '/(?<=[۰-۹]),(?=[۰-۹]{3})/u', '٬', $out );
 	}
 }

@@ -19,4 +19,8 @@ final class DigitsHtmlTest extends TestCase {
 		$out = Digits::persian_html( $in );
 		$this->assertSame( '<p class="c2" data-x="12">قیمت ۱٬۲۵۰٬۰۰۰ &#8204;</p><script>var a=12;</script><code>AB12</code><span class="x ws-latin">0912</span><style>.a{width:10px}</style>', $out );
 	}
+
+	public function test_codes_with_letters_stay_latin(): void {
+		$this->assertSame( '<b>کد FIRSTWOOD15 و SKU MIR-MHC-001، ۱۵٪ و -۲۲۹٬۵۰۰</b>', Digits::persian_html( '<b>کد FIRSTWOOD15 و SKU MIR-MHC-001، 15٪ و -229,500</b>' ) );
+	}
 }
