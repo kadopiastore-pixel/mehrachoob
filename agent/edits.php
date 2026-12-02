@@ -213,6 +213,7 @@ function edit_plan( array $info, string $text ): array {
 		'subcategory' => $info['subcategory'],
 		'dimensions'  => $info['dimensions'],
 		'wood'        => $info['wood'],
+		'short'       => short_description( $info ),
 		'price'       => $info['retail'],
 		'sizes'       => array_map( static fn( $v ) => array( 'size' => $v['size'], 'sku' => $v['sku'], 'label' => $v['label'], 'price' => $v['retail'] ), $info['variants'] ),
 	);
@@ -233,14 +234,14 @@ $list
 Admin message:
 """$text"""
 
-Fields you may change: name, price, dimensions, wood (material), category.
+Fields you may change: name, price, dimensions, wood (material), short (the short description line under the product name), category.
 Rules:
-- Never invent or calculate a value. For name, dimensions and wood copy the new value from the message (fix only spacing).
+- Never invent or calculate a value. For name, dimensions, wood and short copy the new value from the message (fix only spacing).
 - For price, do NOT write a number. Put in "price_text" the exact words of the message that give the new price (e.g. "۲.۵ میلیون" or "2450000 تومان"). If the price is for one size only, set "size" to that size code from "sizes" (S, M, L…); otherwise leave "size" empty.
 - If the message asks for a relative change ("10% more", "۲۰۰ تومان گرانتر") or anything else you cannot copy as a final value, do not change it; explain in "problems" (Persian).
 - For category give the slug from the list above (prefer a subcategory slug).
 Answer as JSON only:
-{"changes":[{"field":"name|price|dimensions|wood|category","value":"...","price_text":"...","size":""}],"problems":["short Persian note", ...]}
+{"changes":[{"field":"name|price|dimensions|wood|short|category","value":"...","price_text":"...","size":""}],"problems":["short Persian note", ...]}
 TXT;
 	return gemini_json( $prompt );
 }
@@ -264,6 +265,14 @@ function apply_edit( array $info, array $plan, string $text ): array {
 		$field = (string) ( $c['field'] ?? '' );
 		$value = trim( (string) ( $c['value'] ?? '' ) );
 		switch ( $field ) {
+			case 'short':
+				if ( '' === $value || $value === short_description( $info ) ) {
+					break;
+				}
+				$changes[]                 = array( 'field' => 'short', 'label' => 'توضیح کوتاه', 'from' => short_description( $info ) ?: '—', 'to' => $value );
+				$info['short_description'] = $value;
+				break;
+
 			case 'name':
 			case 'dimensions':
 			case 'wood':

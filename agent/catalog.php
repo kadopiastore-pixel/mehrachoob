@@ -77,12 +77,47 @@ function parse_price( string $text ): array {
 	return array( $n, null );
 }
 
-/** Retail rule (owner, 1405/08/27): cost × 1.5, rounded UP to 100,000 toman. Integers only. */
+/**
+ * Retail rule (owner, 1405/09/09; was × 1.5 from 1405/08/27): every price from the
+ * Mano source + 30 % → cost × 1.3, rounded UP to 100,000 toman. Integers only.
+ * Base (owner, 1405/09/10): the price on mano-store.com (price_base()); the
+ * wholesale price from the Telegram post only when the site does not have it.
+ */
 function retail_price( int $cost ): int {
 	if ( $cost <= 0 ) {
 		return 0;
 	}
-	return intdiv( $cost * 3 + 2 * 100000 - 1, 2 * 100000 ) * 100000;
+	return intdiv( $cost * 13 + 10 * 100000 - 1, 10 * 100000 ) * 100000;
+}
+
+/**
+ * Regular price (integer toman) of a supplier code on mano-store.com, via its
+ * public Store API (product SKU = Mano's code). 0 when not listed or unreachable.
+ */
+function mano_site_price( string $code ): int {
+	if ( '' === $code ) {
+		return 0;
+	}
+	try {
+		$r = agent_http( 'GET', 'https://mano-store.com/wp-json/wc/store/v1/products?sku=' . rawurlencode( $code ), null, array(), 60 );
+	} catch ( Throwable $e ) {
+		return 0;
+	}
+	foreach ( (array) json_decode( (string) ( $r['body'] ?? '' ), true ) as $p ) {
+		if ( (string) ( $p['sku'] ?? '' ) === $code && isset( $p['prices']['regular_price'] ) ) {
+			return intdiv( (int) $p['prices']['regular_price'], 10 ** (int) $p['prices']['currency_minor_unit'] );
+		}
+	}
+	return 0;
+}
+
+/**
+ * Price base for retail_price(): [toman, 'mano-site'|'wholesale'].
+ * Mano products use the mano-store.com price; otherwise the post's wholesale price.
+ */
+function price_base( string $supplier, string $code, int $wholesale ): array {
+	$site = 'MAN' === $supplier ? mano_site_price( $code ) : 0;
+	return $site > 0 ? array( $site, 'mano-site' ) : array( $wholesale, 'wholesale' );
 }
 
 /** Map a product name to [CAT, category slug, subcategory slug] or null. */
@@ -268,6 +303,35 @@ function toman( int $n ): string {
 	return to_fa( number_format( $n ) ) . ' تومان';
 }
 
+/**
+ * Short description (owner, 1405/09/09): REQUIRED for every product the agent
+ * uploads. It is the grey line under the name on product cards and beside the
+ * price on the product page. An admin's own text (edit «توضیح کوتاه: …» in
+ * Telegram) wins; otherwise «wood · size», the same rule as woodshop-core's
+ * ListingRules::short_line(): «چوب گردو · ۴۰ × ۲۷ سانتی‌متر», whole cm.
+ * '' only when there is neither wood nor size — then publishing is blocked.
+ */
+function short_description( array $info ): string {
+	$own = trim( (string) ( $info['short_description'] ?? '' ) );
+	if ( '' !== $own ) {
+		return $own;
+	}
+	$wood = trim( (string) $info['wood'] );
+	if ( '' !== $wood && ! str_contains( $wood, 'چوب' ) ) {
+		$base = trim( (string) preg_replace( '/^بدنه\s+/u', '', $wood ) );
+		$base = preg_replace( '/(ه[\x{200C} ]ای|(?<=..)ی)$/u', '', $base );
+		$wood = 'ترکیب چوب و ' . trim( (string) $base );
+	}
+	$raw  = fa_digits( (string) $info['dimensions'] );
+	$num  = static fn( string $k ): string => preg_match( '/' . $k . '\s*:?\s*([0-9.]+)/u', $raw, $m ) ? (string) (int) round( (float) $m[1] ) : '';
+	[ $l, $w, $d, $h ] = array( $num( 'طول' ), $num( 'عرض' ), $num( 'قطر' ), $num( 'ارتفاع' ) );
+	$size = '' !== $l && '' !== $w ? "$l × $w سانتی‌متر" : ( '' !== $d ? "قطر $d سانتی‌متر" : ( '' !== $h ? "ارتفاع $h سانتی‌متر" : '' ) );
+	if ( '' === $size && $info['variants'] ) {
+		$size = 'در ' . count( $info['variants'] ) . ' سایز';
+	}
+	return to_fa( implode( ' · ', array_filter( array( $wood, $size ) ) ) );
+}
+
 /** info.json of every product, open ones first, then the Done ones. */
 function product_info_files(): array {
 	return array_merge( glob( AGENT_PRODUCTS . '/*/info.json' ) ?: array(), glob( AGENT_DONE . '/*/info.json' ) ?: array() );
@@ -341,6 +405,8 @@ function product_card( array $info, string $header, array $notes = array() ): st
 		$specs[] = 'جنس: ' . $info['wood'];
 	}
 	$specs[] = 'سایز: ' . ( $info['variants'] ? implode( '، ', array_map( static fn( $v ) => $v['size'] . ' = ' . to_fa( $v['label'] ), $info['variants'] ) ) : 'N (تک‌سایز)' );
+	$short   = short_description( $info );
+	$lines[] = '📝 توضیح کوتاه: ' . ( '' !== $short ? $short : '— (خالی؛ تا پر نشود منتشر نمی‌شود)' );
 	$lines[] = '📐 مشخصات در سایت:';
 	foreach ( $specs as $s ) {
 		$lines[] = '   • ' . $s;

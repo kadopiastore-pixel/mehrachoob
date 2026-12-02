@@ -105,15 +105,27 @@ foreach ( $posts as $post ) {
 	// Sizes → one variation each: {BASE}-S / -M / -L.
 	$variants = array();
 	$codes    = size_codes( array_column( $data['variants'], 'label' ) );
+	$fallback = false;
 	foreach ( $data['variants'] as $i => $v ) {
-		$variants[] = array(
+		[ $vb, $vbasis ] = price_base( $sup, (string) $v['code'], (int) $v['cost'] );
+		$fallback        = $fallback || ( 'wholesale' === $vbasis && $v['cost'] > 0 );
+		$variants[]      = array(
 			'sku'           => "$base-{$codes[$i]}",
 			'size'          => $codes[ $i ],
 			'label'         => $v['label'],
 			'supplier_code' => $v['code'],
 			'cost'          => $v['cost'],
-			'retail'        => retail_price( $v['cost'] ),
+			'price_base'    => $vb,
+			'price_basis'   => $vbasis,
+			'retail'        => retail_price( $vb ),
 		);
+	}
+	[ $pb, $pbasis ] = price_base( $sup, (string) ( $data['codes'][0] ?? '' ), (int) $data['cost'] );
+	if ( ! $variants && 'wholesale' === $pbasis && $data['cost'] > 0 ) {
+		$fallback = true;
+	}
+	if ( $fallback && 'MAN' === $sup ) {
+		$data['flags'][] = 'قیمت در سایت مانو پیدا نشد؛ قیمت = عمده‌ی پست + ۳۰٪';
 	}
 	if ( count( $variants ) > 3 ) {
 		$data['flags'][] = 'بیش از ۳ سایز؛ کد سایزها را بررسی کنید';
@@ -141,7 +153,9 @@ foreach ( $posts as $post ) {
 		'dimensions'     => $data['dimensions'],
 		'wood'           => $data['wood'],
 		'cost'           => $data['cost'],
-		'retail'         => retail_price( $data['cost'] ),
+		'price_base'     => $pb,
+		'price_basis'    => $pbasis,
+		'retail'         => retail_price( $pb ),
 		'variants'       => $variants,
 		'photos'         => $n,
 		'flags'          => $data['flags'],

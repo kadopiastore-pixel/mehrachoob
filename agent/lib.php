@@ -227,7 +227,7 @@ function gemini_image( string $model, string $prompt, array $image_paths ): arra
  * the brand background, product kept as generated (no extra cropping beyond
  * fitting the square).
  */
-function cover_finalize( string $png, string $out_webp, string $bg_hex = '#F6F7F6', int $size = 1600 ): void {
+function cover_finalize( string $png, string $out_webp, string $bg_hex = '#F6F7F6', int $size = 1600, bool $watermark = true ): void {
 	$src = imagecreatefromstring( $png );
 	$w   = imagesx( $src );
 	$h   = imagesy( $src );
@@ -238,26 +238,79 @@ function cover_finalize( string $png, string $out_webp, string $bg_hex = '#F6F7F
 	$nw    = (int) round( $w * $scale );
 	$nh    = (int) round( $h * $scale );
 	imagecopyresampled( $dst, $src, (int) ( ( $size - $nw ) / 2 ), (int) ( ( $size - $nh ) / 2 ), 0, 0, $nw, $nh, $w, $h );
-	cover_watermark( $dst );
+	if ( $watermark ) {
+		cover_watermark( $dst );
+	}
 	imagewebp( $dst, $out_webp, 86 );
+}
+
+/** Info band for Telegram only (tagline + Instagram + logo), rendered from assets/telegram-band.html. */
+const AGENT_TELEGRAM_BAND = __DIR__ . '/assets/telegram-band.png';
+
+/**
+ * Telegram copy of a cover: the owner's cover squared WITHOUT the corner logo (the
+ * band already carries it), with the info band added BELOW it (the product is not
+ * covered), saved as JPEG. The site keeps the cover with only the small corner logo:
+ * marketplaces reject text on the main photo. Returns $out_jpg, or $fallback when
+ * the band file is missing.
+ */
+function cover_share( string $cover, string $out_jpg, string $fallback ): string {
+	if ( ! is_file( AGENT_TELEGRAM_BAND ) ) {
+		return $fallback;
+	}
+	$plain = $out_jpg . '.tmp.webp';
+	cover_finalize( (string) file_get_contents( $cover ), $plain, '#F6F7F6', 1600, false );
+	$img = imagecreatefromwebp( $plain );
+	unlink( $plain );
+	$band = imagecreatefrompng( AGENT_TELEGRAM_BAND );
+	$w    = imagesx( $img );
+	$bh   = (int) round( imagesy( $band ) * $w / imagesx( $band ) );
+	$dst  = imagecreatetruecolor( $w, imagesy( $img ) + $bh );
+	imagecopy( $dst, $img, 0, 0, 0, 0, $w, imagesy( $img ) );
+	imagecopyresampled( $dst, $band, 0, imagesy( $img ), 0, 0, $w, $bh, imagesx( $band ), imagesy( $band ) );
+	imagejpeg( $dst, $out_jpg, 88 );
+	return $out_jpg;
 }
 
 /** Brand mark stamped on every cover; restrained so the product stays the subject. */
 const AGENT_WATERMARK = __DIR__ . '/../docs/brand/web/mehrachoob-logo-header.png';
+/** Light version, used when the corner is dark (room photos with a dark floor). */
+const AGENT_WATERMARK_LIGHT = __DIR__ . '/assets/mehrachoob-logo-header-light.png';
 
 /**
  * Small, faded logo in the bottom-left corner (the product is centred and fills
  * 60–90 %, so the corner is background). Width = $width_pct of the cover,
- * $opacity 0–1. 'center' puts it bottom-centre instead.
+ * $opacity 0–1. 'center' puts it bottom-centre instead. On a dark corner the
+ * light logo is used (a bit stronger), so the mark never disappears.
  */
 function cover_watermark( GdImage $dst, float $width_pct = 0.17, float $opacity = 0.35, string $place = 'corner' ): void {
 	if ( ! is_file( AGENT_WATERMARK ) ) {
 		return;
 	}
-	$logo = imagecreatefrompng( AGENT_WATERMARK );
-	$size = imagesx( $dst );
-	$lw   = (int) round( $size * $width_pct );
-	$lh   = (int) round( imagesy( $logo ) * $lw / imagesx( $logo ) );
+	$size   = imagesx( $dst );
+	$margin = (int) round( $size * 0.045 );
+	$lw     = (int) round( $size * $width_pct );
+	$box_h  = (int) round( $lw * 0.4 );
+	$x      = 'center' === $place ? (int) ( ( $size - $lw ) / 2 ) : $margin;
+	// Bottom first; on a two-tone spot (wall + dark floor line) move up to the
+	// first plain one (step 4 % of the side, up to 28 %), else the plainest.
+	$best = null;
+	for ( $up = 0; $up <= 0.28; $up += 0.04 ) {
+		$y0       = $size - $margin - $box_h - (int) round( $size * $up );
+		[ $m, $sd ] = luma_stats( $dst, $x, $y0, $lw, $box_h );
+		if ( null === $best || $sd < $best[2] ) {
+			$best = array( $y0, $m, $sd );
+		}
+		if ( $sd < 22 ) {
+			$best = array( $y0, $m, $sd );
+			break;
+		}
+	}
+	$dark    = $best[1] < 110;
+	$logo    = imagecreatefrompng( $dark && is_file( AGENT_WATERMARK_LIGHT ) ? AGENT_WATERMARK_LIGHT : AGENT_WATERMARK );
+	$opacity = $dark ? min( 1.0, $opacity * 1.6 ) : $opacity;
+	$lh      = (int) round( imagesy( $logo ) * $lw / imagesx( $logo ) );
+	$bottom  = $best[0] + $box_h; // Logo bottom edge.
 	$mark = imagecreatetruecolor( $lw, $lh );
 	imagealphablending( $mark, false );
 	imagesavealpha( $mark, true );
@@ -271,8 +324,22 @@ function cover_watermark( GdImage $dst, float $width_pct = 0.17, float $opacity 
 			imagesetpixel( $mark, $x, $y, ( $a << 24 ) | ( $c & 0xFFFFFF ) );
 		}
 	}
-	$margin = (int) round( $size * 0.045 );
-	$x      = 'center' === $place ? (int) ( ( $size - $lw ) / 2 ) : $margin;
 	imagealphablending( $dst, true );
-	imagecopy( $dst, $mark, $x, $size - $margin - $lh, 0, 0, $lw, $lh );
+	imagecopy( $dst, $mark, $x, $bottom - $lh, 0, 0, $lw, $lh );
+}
+
+/** [mean, standard deviation] of luminance (0–255) in a rectangle, coarse grid. */
+function luma_stats( GdImage $im, int $x0, int $y0, int $w, int $h ): array {
+	$v = array();
+	for ( $y = max( 0, $y0 ); $y < min( imagesy( $im ), $y0 + $h ); $y += 4 ) {
+		for ( $x = max( 0, $x0 ); $x < min( imagesx( $im ), $x0 + $w ); $x += 4 ) {
+			$c   = imagecolorat( $im, $x, $y );
+			$v[] = 0.299 * ( ( $c >> 16 ) & 255 ) + 0.587 * ( ( $c >> 8 ) & 255 ) + 0.114 * ( $c & 255 );
+		}
+	}
+	if ( ! $v ) {
+		return array( 255.0, 0.0 );
+	}
+	$m = array_sum( $v ) / count( $v );
+	return array( $m, sqrt( array_sum( array_map( static fn( $x ) => ( $x - $m ) ** 2, $v ) ) / count( $v ) ) );
 }

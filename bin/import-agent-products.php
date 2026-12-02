@@ -161,6 +161,11 @@ foreach ( (array) glob( AGENT_PRODUCTS . '/*/info.json' ) as $mw_file ) {
 		$mw_product->set_status( $mw_target_status );
 	}
 	$mw_product->set_sku( $mw_sku );
+	// English slug (FR-1.9); never let WordPress build one from the Persian name.
+	$mw_slug = \Woodshop\Core\Catalog\ProductSlugs::for_product( $mw_sku, (string) ( $mw_info['subcategory'] ?: $mw_info['category'] ) );
+	if ( $mw_slug && ( $mw_created || ! \Woodshop\Core\Catalog\ProductSlugs::is_valid( urldecode( $mw_product->get_slug() ) ) ) ) {
+		$mw_product->set_slug( $mw_slug );
+	}
 	$mw_product->set_category_ids( array_values( $mw_cat_ids ) );
 	$mw_product->set_attributes( $mw_attrs );
 	if ( $mw_created && empty( $mw_info['variants'] ) ) {

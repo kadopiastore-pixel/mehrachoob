@@ -109,7 +109,9 @@ foreach ( glob( AGENT_PRODUCTS . '/*/info.json' ) as $info_file ) {
 	$info['notes'] = $notes;
 	$card          = product_card( $info, card_header( $info ), $notes );
 	if ( ! $dry ) {
-		$info['telegram']['card'] = post_card( $info, $webp, $card, card_keyboard( $sku ) );
+		// Telegram gets the copy with the info band (tagline + Instagram); the site keeps the plain cover.
+		$share                    = cover_share( $cover, "$dir/$sku-telegram.jpg", $webp );
+		$info['telegram']['card'] = post_card( $info, $share, $card, card_keyboard( $sku ) );
 		product_save( $dir, $info );
 		if ( ! empty( $info['wc_id'] ) ) {
 			product_done( $dir ); // On the site (as a draft): files are finished.
@@ -176,7 +178,7 @@ function find_cover( string $dir, string $sku ): ?string {
 	$found = array();
 	foreach ( glob( "$dir/*.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}", GLOB_BRACE ) as $f ) {
 		$name = basename( $f );
-		if ( preg_match( '/-source-\d+\.|-cover-rejected-|-cover-final\.|lifestyle/i', $name ) || filemtime( $f ) <= $rejected_at ) {
+		if ( preg_match( '/-source-\d+\.|-cover-rejected-|-cover-final|-telegram.|lifestyle/i', $name ) || filemtime( $f ) <= $rejected_at ) {
 			continue;
 		}
 		$found[] = $f;

@@ -45,7 +45,7 @@ $map = array(
 	20462 => array( 'floor-mirror-deniz', null ),
 	20457 => array( 'floor-mirror-dome', null ),
 	20453 => array( 'floor-mirror-darya', null ),
-	20449 => array( 'floor-mirror-levin', null ),
+	20449 => array( 'floor-mirror-levin-1', 'آینه قدی لوین ۱' ),
 	20445 => array( 'floor-mirror-abtin', null ),
 	20440 => array( 'floor-mirror-dome-economy', null ),
 	20436 => array( 'floor-mirror-sky', null ),
@@ -138,9 +138,10 @@ foreach ( $slice as $mano_id ) {
 	$product->set_name( $name );
 	$product->set_slug( $slug );
 	$product->set_category_ids( array_filter( array( $root, $cats[ $p['_mano_cat'] ] ) ) );
-	$product->set_stock_status( $p['is_in_stock'] ? 'instock' : 'outofstock' );
+	$product->set_stock_status( $p['is_in_stock'] ? 'instock' : 'onbackorder' ); // Not at the supplier → pre-order, 3 weeks (owner 1405/09/10).
 	$product->set_short_description( '' );
-	$product->set_description( '' );
+	$product->set_description( "<p>* ۲۵۰ هزار تومان هزینه‌ی بسته‌بندی جداگانه</p>
+<p>ارسال به سراسر ایران با باربری</p>" ); // Owner 1405/09/10.
 
 	$wc_attrs = array();
 	foreach ( $attributes as $label => $value ) {
@@ -193,7 +194,7 @@ foreach ( $slice as $mano_id ) {
 		'name'      => $name,
 		'slug'      => $slug,
 		'ref_price' => $price,
-		'stock'     => $p['is_in_stock'] ? 'instock' : 'outofstock',
+		'stock'     => $p['is_in_stock'] ? 'instock' : 'onbackorder',
 		'attrs'     => $attributes,
 		'images'    => $imported,
 		'status'    => $is_new ? 'created (draft)' : 'updated',

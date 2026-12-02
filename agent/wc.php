@@ -7,6 +7,9 @@
 
 declare( strict_types=1 );
 
+// Pure class shared with woodshop-core (English product slugs).
+require_once dirname( __DIR__ ) . '/wp-content/plugins/woodshop-core/src/Catalog/ProductSlugs.php';
+
 function wc_ready(): bool {
 	$env = agent_env();
 	return '' !== ( $env['WC_API_USER'] ?? '' ) && '' !== ( $env['WC_API_APP_PASSWORD'] ?? '' );
@@ -62,6 +65,8 @@ function wc_upload_product( array $info, string $cover_webp, array $sources ): i
 		'name'       => $info['name'],
 		'status'     => 'draft', // Published only after an admin approves in Telegram.
 		'sku'        => $info['sku'],
+		'slug'       => (string) \Woodshop\Core\Catalog\ProductSlugs::for_product( $info['sku'], (string) ( $info['subcategory'] ?: $info['category'] ) ), // English slug (FR-1.9).
+		'short_description' => short_description( $info ), // Required (owner 1405/09/09).
 		'categories' => $cats,
 		'images'     => $images,
 		'meta_data'  => array( array( 'key' => '_ws_supplier_codes', 'value' => implode( ',', $info['supplier_codes'] ) ) ),
@@ -125,6 +130,7 @@ function wc_update_product( array $info ): void {
 	$id      = (int) $info['wc_id'];
 	$product = array(
 		'name'       => $info['name'],
+		'short_description' => short_description( $info ),
 		'categories' => wc_categories( $info ),
 		'attributes' => wc_attributes( $info ),
 	);
