@@ -24,6 +24,7 @@ final class Fields {
 		add_filter( 'woocommerce_checkout_posted_data', array( self::class, 'normalize_posted' ) );
 		add_action( 'woocommerce_after_checkout_validation', array( self::class, 'validate' ), 10, 2 );
 		add_filter( 'woocommerce_process_myaccount_field_billing_phone', array( self::class, 'normalize_phone_value' ) );
+		add_filter( 'woocommerce_coupon_error', array( self::class, 'coupon_error' ), 10, 3 );
 		add_filter( 'woocommerce_process_myaccount_field_billing_postcode', array( self::class, 'normalize_postcode_value' ) );
 		add_filter( 'woocommerce_process_myaccount_field_shipping_postcode', array( self::class, 'normalize_postcode_value' ) );
 	}
@@ -40,7 +41,7 @@ final class Fields {
 			$fields['billing_phone']['label']             = __( 'شماره موبایل', 'woodshop-core' );
 			$fields['billing_phone']['required']          = true;
 			$fields['billing_phone']['type']              = 'tel';
-			$fields['billing_phone']['placeholder']       = '09xxxxxxxxx';
+			$fields['billing_phone']['placeholder']       = '۰۹۱۲۳۴۵۶۷۸۹';
 			$fields['billing_phone']['custom_attributes'] = array(
 				'inputmode' => 'numeric',
 				'dir'       => 'ltr',
@@ -48,8 +49,9 @@ final class Fields {
 			$fields['billing_phone']['priority']          = 25;
 		}
 		if ( isset( $fields['billing_email'] ) ) {
-			$fields['billing_email']['required'] = false;
-			$fields['billing_email']['label']    = __( 'ایمیل', 'woodshop-core' );
+			$fields['billing_email']['required']    = false;
+			$fields['billing_email']['label']       = __( 'ایمیل', 'woodshop-core' );
+			$fields['billing_email']['placeholder'] = __( 'برای دریافت فاکتور', 'woodshop-core' );
 		}
 		return self::postcode( $fields, 'billing_postcode' );
 	}
@@ -87,8 +89,14 @@ final class Fields {
 		$locale['city']     = array_merge( (array) ( $locale['city'] ?? array() ), array( 'priority' => 44 ) );
 		$locale['postcode'] = array_merge(
 			(array) ( $locale['postcode'] ?? array() ),
-			array( 'label' => __( 'کد پستی ۱۰ رقمی', 'woodshop-core' ) )
+			array(
+				'label'       => __( 'کد پستی ۱۰ رقمی', 'woodshop-core' ),
+				'placeholder' => __( '۱۰ رقم، بدون خط تیره', 'woodshop-core' ),
+			)
 		);
+		foreach ( self::address_hints() as $field => $props ) {
+			$locale[ $field ] = array_merge( (array) ( $locale[ $field ] ?? array() ), $props );
+		}
 		return $locale;
 	}
 
@@ -119,7 +127,13 @@ final class Fields {
 		if ( isset( $fields[ $prefix . '_city' ] ) ) {
 			$fields[ $prefix . '_city' ]['priority'] = 44;
 		}
+		foreach ( self::address_hints() as $field => $props ) {
+			if ( isset( $fields[ $prefix . '_' . $field ] ) ) {
+				$fields[ $prefix . '_' . $field ] = array_merge( $fields[ $prefix . '_' . $field ], $props );
+			}
+		}
 		if ( isset( $fields[ $key ] ) ) {
+			$fields[ $key ]['placeholder']       = __( '۱۰ رقم، بدون خط تیره', 'woodshop-core' );
 			$fields[ $key ]['label']             = __( 'کد پستی ۱۰ رقمی', 'woodshop-core' );
 			$fields[ $key ]['custom_attributes'] = array(
 				'inputmode' => 'numeric',
@@ -181,5 +195,42 @@ final class Fields {
 				break;
 			}
 		}
+	}
+
+	/**
+	 * Address labels and placeholders (owner 1405/09/12): a short label above
+	 * each field; the placeholder only shows the expected format, never a
+	 * sample name or address that could be mistaken for filled-in data.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function address_hints(): array {
+		return array(
+			'address_1' => array(
+				'label'       => __( 'نشانی', 'woodshop-core' ),
+				'placeholder' => __( 'خیابان، کوچه، پلاک', 'woodshop-core' ),
+			),
+			'address_2' => array(
+				'label'       => __( 'واحد و طبقه (اختیاری)', 'woodshop-core' ),
+				'placeholder' => __( 'مثلاً طبقه ۲، واحد ۵', 'woodshop-core' ),
+				'label_class' => array(),
+			),
+		);
+	}
+
+	/**
+	 * Plain wording when a code that skips sale items meets a cart of sale
+	 * items only (owner 1405/09/12: two discounts never stack).
+	 *
+	 * @param string $message  WooCommerce message.
+	 * @param int    $err_code Error code.
+	 * @param mixed  $coupon   Coupon.
+	 */
+	public static function coupon_error( $message, $err_code, $coupon ) {
+		$sale_codes = array( \WC_Coupon::E_WC_COUPON_NOT_APPLICABLE, \WC_Coupon::E_WC_COUPON_NOT_VALID_SALE_ITEMS );
+		if ( $coupon instanceof \WC_Coupon && $coupon->get_exclude_sale_items() && in_array( (int) $err_code, $sale_codes, true ) ) {
+			return __( 'این کد روی محصولاتی که خودشان تخفیف دارند اعمال نمی‌شود.', 'woodshop-core' );
+		}
+		return $message;
 	}
 }

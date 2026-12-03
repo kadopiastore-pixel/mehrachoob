@@ -295,6 +295,57 @@ add_action(
 		a.hidden = !notes.hidden;
 		a.addEventListener('click', function () { notes.hidden = false; a.hidden = true; var ta = notes.querySelector('textarea'); if (ta) { ta.focus(); } });
 	}
+	// Checkout: the coupon as one quiet line in the order summary (owner
+	// 1405/09/12). WooCommerce's own coupon form stays hidden and does the work.
+	var real = document.querySelector('form.checkout_coupon');
+	var T = <?php echo wp_json_encode( array( 'label' => __( 'کد تخفیف دارید؟', 'woodshop-child' ), 'ph' => __( 'کد تخفیف', 'woodshop-child' ), 'apply' => __( 'اعمال', 'woodshop-child' ), 'empty' => __( 'کد تخفیف را بنویسید.', 'woodshop-child' ) ), JSON_UNESCAPED_UNICODE ); ?>;
+	function couponBox() {
+		var review = document.getElementById('order_review');
+		if (!real || !review || review.querySelector('.mw-co-coupon')) { return; }
+		var box = document.createElement('div');
+		box.className = 'mw-co-coupon';
+		box.innerHTML = '<button type="button" class="mw-co-coupon__toggle" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span></span></button><div class="mw-co-coupon__row"><input type="text" autocomplete="off" spellcheck="false"><button type="button" class="button"></button></div><p class="mw-co-coupon__msg" role="status" hidden></p>';
+		box.querySelector('.mw-co-coupon__toggle span').textContent = T.label;
+		var input = box.querySelector('input'), go = box.querySelector('.mw-co-coupon__row .button'), msg = box.querySelector('.mw-co-coupon__msg');
+		input.placeholder = T.ph; input.setAttribute('aria-label', T.ph); go.textContent = T.apply;
+		var pay = review.querySelector('#payment');
+		review.insertBefore(box, pay || null);
+		box.querySelector('.mw-co-coupon__toggle').addEventListener('click', function () {
+			var open = box.classList.toggle('is-open');
+			this.setAttribute('aria-expanded', open ? 'true' : 'false');
+			if (open) { input.focus(); }
+		});
+		function apply() {
+			var code = input.value.trim();
+			msg.hidden = false;
+			if (!code) { msg.className = 'mw-co-coupon__msg is-error'; msg.textContent = T.empty; return; }
+			msg.hidden = true;
+			real.querySelector('[name="coupon_code"]').value = code;
+			if (window.jQuery) { window.jQuery(real).trigger('submit'); } else { real.requestSubmit(); }
+		}
+		go.addEventListener('click', apply);
+		input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+	}
+	couponBox();
+	if (window.jQuery) {
+		window.jQuery(document.body).on('updated_checkout', couponBox);
+		// Show WooCommerce's answer under the field instead of at the top of the page.
+		window.jQuery(document.body).on('applied_coupon_in_checkout', function () {
+			setTimeout(function () {
+				var box = document.querySelector('.mw-co-coupon'), msg = box && box.querySelector('.mw-co-coupon__msg');
+				if (!msg || !real) { return; }
+				// Errors land inside WooCommerce's hidden form, success notices before it or at the top.
+				var err = real.querySelector('.coupon-error-notice, .woocommerce-error');
+				var ok = !err && document.querySelector('.woocommerce-notices-wrapper .woocommerce-message, form.checkout_coupon ~ .woocommerce-message, .woocommerce-form-coupon-toggle ~ .woocommerce-message, .woocommerce > .woocommerce-message');
+				var note = err || ok;
+				if (!note) { return; }
+				msg.className = 'mw-co-coupon__msg ' + (err ? 'is-error' : 'is-ok');
+				msg.textContent = note.textContent.replace(/\s+/g, ' ').trim();
+				msg.hidden = false;
+				if (ok) { note.remove(); box.querySelector('input').value = ''; }
+			}, 50);
+		});
+	}
 })();
 </script>
 		<?php
