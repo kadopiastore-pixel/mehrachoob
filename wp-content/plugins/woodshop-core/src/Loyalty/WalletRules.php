@@ -98,4 +98,14 @@ final class WalletRules {
 	public static function use_amount( int $balance, int $order_total ): int {
 		return max( 0, min( $balance, $order_total ) );
 	}
+
+	/**
+	 * The wallet part of an order is covered only when all of it was taken.
+	 *
+	 * @param int $wanted Wallet amount on the order (toman).
+	 * @param int $taken  Amount actually taken from the lots.
+	 */
+	public static function fully_paid( int $wanted, int $taken ): bool {
+		return $wanted <= 0 || $taken >= $wanted;
+	}
 }

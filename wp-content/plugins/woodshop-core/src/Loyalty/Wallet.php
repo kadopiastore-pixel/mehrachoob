@@ -37,6 +37,8 @@ final class Wallet {
 		add_action( 'woocommerce_checkout_update_order_review', array( self::class, 'read_choice' ) );
 		add_action( 'woocommerce_review_order_before_payment', array( self::class, 'checkout_box' ) );
 		add_action( 'woocommerce_checkout_order_created', array( self::class, 'spend_for_order' ) );
+		// Block checkout / Store API orders carry the same fee: take the wallet there too.
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( self::class, 'spend_for_order' ) );
 		add_action( 'woocommerce_after_checkout_validation', array( self::class, 'validate' ), 20, 2 );
 		add_action( 'init', static fn() => add_rewrite_endpoint( self::ENDPOINT, EP_ROOT | EP_PAGES ) );
 		add_filter( 'woocommerce_get_query_vars', static fn( $v ) => $v + array( self::ENDPOINT => self::ENDPOINT ) );
@@ -319,6 +321,7 @@ final class Wallet {
 	 * Take the wallet part when the order is created.
 	 *
 	 * @param WC_Order $order Order.
+	 * @throws \Exception When the wallet no longer covers its part (stops the payment).
 	 */
 	public static function spend_for_order( $order ): void {
 		if ( ! $order instanceof WC_Order || ! $order->get_customer_id() ) {
@@ -330,17 +333,26 @@ final class Wallet {
 				$use += (int) round( - (float) $fee->get_total() );
 			}
 		}
-		if ( $use <= 0 ) {
+		// Once per order: a second hook (classic + Store API) must not take it twice.
+		if ( $use <= 0 || '' !== (string) $order->get_meta( self::META_USED ) ) {
 			return;
 		}
 		$taken = self::debit( $order->get_customer_id(), $use, 'spend', $order->get_id(), sprintf( 'خرید سفارش %s', $order->get_order_number() ) );
 		$order->update_meta_data( self::META_USED, (string) $taken );
-		/* translators: %s: amount */
-		$order->add_order_note( sprintf( __( '%s تومان از کیف پول مشتری پرداخت شد.', 'woodshop-core' ), Digits::persian( number_format( $taken ) ) ) );
-		$order->save();
 		if ( WC()->session ) {
 			WC()->session->set( self::SESSION_KEY, 0 );
 		}
+		if ( ! WalletRules::fully_paid( $use, $taken ) ) {
+			// Two checkouts spent the same credit at once: the discount is not covered.
+			// Fail the order (on_status gives back what was taken) and stop the payment.
+			$order->add_order_note( sprintf( 'کیف پول کافی نبود (لازم: %1$s، برداشت‌شده: %2$s). سفارش ناموفق شد.', number_format( $use ), number_format( $taken ) ) );
+			$order->save();
+			$order->update_status( 'failed' );
+			throw new \Exception( esc_html__( 'موجودی کیف پول تغییر کرده است. صفحه را دوباره بارگذاری کنید.', 'woodshop-core' ) );
+		}
+		/* translators: %s: amount */
+		$order->add_order_note( sprintf( __( '%s تومان از کیف پول مشتری پرداخت شد.', 'woodshop-core' ), Digits::persian( number_format( $taken ) ) ) );
+		$order->save();
 	}
 
 	/* ---- My account ---- */

@@ -12,7 +12,7 @@ namespace Woodshop\Core\Install;
 final class Migrations {
 
 	/** Bump whenever Schema::tables() changes. */
-	public const DB_VERSION = '1.1.0';
+	public const DB_VERSION = '1.1.1';
 
 	public const OPTION = 'ws_db_version';
 

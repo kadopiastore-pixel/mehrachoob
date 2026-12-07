@@ -28,6 +28,20 @@ final class Capabilities {
 		'ws_import_export',
 	);
 
+	/** What the product intake agent may do (see role_map). */
+	public const CATALOG_AGENT_CAPS = array(
+		'read',
+		'upload_files',
+		'read_product',
+		'edit_products',
+		'edit_others_products',
+		'edit_published_products',
+		'publish_products',
+		'manage_product_terms',
+		'edit_product_terms',
+		'assign_product_terms',
+	);
+
 	/** Capabilities that reveal purchase cost or margin. Never granted to sales/warehouse/partner. */
 	public const COST_CAPS = array( 'ws_view_cost', 'ws_manage_pricing' );
 
@@ -38,7 +52,7 @@ final class Capabilities {
 	 */
 	public static function role_map(): array {
 		return array(
-			'ws_sales'     => array(
+			'ws_sales'         => array(
 				'name' => 'مدیر فروش',
 				'caps' => array(
 					'read',
@@ -56,7 +70,7 @@ final class Capabilities {
 					'ws_view_reports',
 				),
 			),
-			'ws_warehouse' => array(
+			'ws_warehouse'     => array(
 				'name' => 'انبار',
 				'caps' => array(
 					'read',
@@ -70,9 +84,16 @@ final class Capabilities {
 					'ws_import_export',
 				),
 			),
-			'ws_partner'   => array(
+			'ws_partner'       => array(
 				'name' => 'همکار',
 				'caps' => array( 'read' ),
+			),
+			// The product intake agent's API user (agent/wc.php): products, their
+			// photos and categories only. No orders, customers, coupons, users or
+			// settings, so a leaked application password cannot touch an order.
+			'ws_catalog_agent' => array(
+				'name' => 'ایجنت محصولات',
+				'caps' => self::CATALOG_AGENT_CAPS,
 			),
 		);
 	}

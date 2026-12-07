@@ -46,6 +46,9 @@ final class Plugin {
 		// Persian digits in all front-end text (owner 1405/09/10).
 		Support\PersianDigits::register();
 
+		// Users list, login throttling, security headers.
+		Security\Hardening::register();
+
 		// FR-1.9: basic SEO head tags and homepage schema until Rank Math (P3).
 		Seo\Head::register();
 
