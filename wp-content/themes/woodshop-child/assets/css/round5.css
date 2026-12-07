@@ -1595,6 +1595,9 @@ html body .mw-btn,
 html body .mw-reels__cta { background: var(--mw-accent-fill) !important; border-color: var(--mw-accent-fill) !important; color: #fff !important; }
 html body .mw-btn:hover,
 html body .mw-reels__cta:hover { background: var(--mw-accent-fill-hover) !important; border-color: var(--mw-accent-fill-hover) !important; }
+/* Coffee band («گوشه‌ی قهوه‌ی چوبی», owner 1405/09/16): dark button, terracotta on hover. */
+html body .mw-band--light .mw-btn.mw-btn--light { background: var(--mw-ink) !important; border-color: var(--mw-ink) !important; color: #fff !important; }
+html body .mw-band--light .mw-btn.mw-btn--light:hover { background: var(--mw-accent-fill) !important; border-color: var(--mw-accent-fill) !important; }
 
 /* ---- Mini cart buttons (owner 1405/09/12): «تسویه حساب» is the one main
  * action (terracotta fill, on top); «مشاهده سبد خرید» is secondary
@@ -1625,3 +1628,35 @@ html body.woocommerce-checkout .mw-co-coupon__row .button:hover { background: va
 html .mw-co-coupon__msg { margin: 10px 0 0; font-size: 0.85rem; line-height: 1.7; }
 html .mw-co-coupon__msg.is-error { color: #a8321e; }
 html .mw-co-coupon__msg.is-ok { color: #2f5a43; }
+
+/* ---- Wallet and lucky wheel (owner 1405/09/16) ---- */
+html .ws-wallet-note { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; background: #eef3ef; color: #2f5a43; font-size: 0.85rem; line-height: 1.8; }
+html .ws-wallet-use { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 12px 14px; border: 1.5px solid #2f5a43; border-radius: 8px; background: #f3f7f4; font-size: 0.92rem; font-weight: 500; cursor: pointer; }
+html .ws-wallet-use input { margin: 0; accent-color: #2f5a43; width: 18px; height: 18px; }
+html .ws-wallet-use b { color: #2f5a43; }
+html .ws-wallet__balance { margin: 0 0 24px; padding: 22px; border-radius: 12px; background: var(--mw-ink); color: #fff; }
+html .ws-wallet__balance, html .ws-wallet__balance * { color: #fff !important; }
+html .ws-wallet__balance span { font-size: 0.9rem; opacity: 0.8; }
+html .ws-wallet__balance strong { display: block; margin: 6px 0 10px; font-size: 2rem; font-weight: 800; }
+html .ws-wallet__balance small { font-size: 0.95rem; font-weight: 500; }
+html .ws-wallet__balance p { margin: 0; font-size: 0.85rem; line-height: 1.9; opacity: 0.85; }
+html .ws-wallet__list tr.is-in td:nth-child(3) { color: #2f5a43; font-weight: 600; }
+html .ws-wallet__list tr.is-out td:nth-child(3) { color: #a8321e; }
+html .ws-wheel { text-align: center; }
+html .ws-wheel__stage { position: relative; width: min(340px, 86vw); margin: 8px auto 16px; }
+html .ws-wheel__pin { position: absolute; top: -6px; left: 50%; z-index: 2; width: 0; height: 0; border-inline: 12px solid transparent; border-top: 22px solid var(--mw-ink); transform: translateX(-50%); }
+html .ws-wheel__disc { display: block; width: 100%; height: auto; border-radius: 50%; box-shadow: 0 10px 30px rgba(30, 13, 5, 0.18); transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+html .ws-wheel__seg--0 { fill: #c2541e; }
+html .ws-wheel__seg--1 { fill: #f6efe6; }
+html .ws-wheel__txt { font: 600 7px var(--mw-font); fill: var(--mw-ink); text-anchor: middle; dominant-baseline: middle; }
+html .ws-wheel__seg--0 + .ws-wheel__txt { fill: #fff; }
+html .ws-wheel__hub { fill: var(--mw-ink); }
+html .ws-wheel__go { min-width: 180px; min-height: 48px; border-radius: 8px !important; background: var(--mw-accent-fill) !important; color: #fff !important; font-weight: 700; }
+html .ws-wheel__count, html .ws-wheel__intro { color: var(--mw-muted); }
+html .ws-wheel__result { min-height: 1.8em; margin-top: 14px; font-size: 1.05rem; font-weight: 700; color: var(--mw-ink); }
+html .ws-wheel__title { margin: 32px 0 12px; text-align: start; font-size: 1.1rem; }
+html .ws-wheel__prizes { margin: 0; padding: 0; list-style: none; text-align: start; }
+html .ws-wheel__prize { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; padding: 12px 14px; border: 1px solid var(--mw-line); border-radius: 8px; }
+html .ws-wheel__prize span { margin-inline-start: auto; font-size: 0.82rem; color: var(--mw-muted); }
+html .ws-wheel__prize code { padding: 2px 8px; border-radius: 4px; background: var(--mw-fill, #f2ede6); letter-spacing: 0.06em; }
+html .ws-wheel__prize--none { opacity: 0.6; }

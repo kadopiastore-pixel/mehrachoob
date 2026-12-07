@@ -18,7 +18,9 @@ final class SchemaTest extends TestCase {
 		'ws_leads', 'ws_lead_notes', 'ws_otp', 'ws_catalog_downloads', 'ws_tier_log',
 		'ws_suppliers', 'ws_product_suppliers', 'ws_prices', 'ws_price_history',
 		'ws_reservations', 'ws_notification_log', 'ws_agent_jobs', 'ws_agent_suggestions',
-		'ws_intake_items', 'ws_purchase_orders', 'ws_audit_log',
+		'ws_intake_items', 'ws_purchase_orders', 'ws_wallet',
+		'ws_wheel_spins',
+		'ws_audit_log',
 	);
 
 	public function test_all_prd_tables_defined(): void {

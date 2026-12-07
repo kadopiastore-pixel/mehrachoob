@@ -247,6 +247,37 @@ final class Schema {
   UNIQUE KEY po_no (po_no),
   KEY supplier_status (supplier_id,status)",
 
+			// ---------- Wallet and lucky wheel (owner 1405/09/16) ----------
+			'ws_wallet'            => '
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  kind VARCHAR(16) NOT NULL,
+  amount BIGINT NOT NULL,
+  remaining BIGINT NOT NULL DEFAULT 0,
+  order_id BIGINT UNSIGNED NULL,
+  lot_id BIGINT UNSIGNED NULL,
+  note VARCHAR(190) NULL,
+  expires_at DATETIME NULL,
+  created_at DATETIME NOT NULL,
+  PRIMARY KEY  (id),
+  KEY user_id (user_id),
+  KEY order_id (order_id)',
+
+			'ws_wheel_spins'       => "
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  order_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(12) NOT NULL DEFAULT 'ready',
+  prize_label VARCHAR(190) NULL,
+  prize_type VARCHAR(16) NULL,
+  prize_value BIGINT NOT NULL DEFAULT 0,
+  coupon_code VARCHAR(32) NULL,
+  created_at DATETIME NOT NULL,
+  spun_at DATETIME NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY order_id (order_id),
+  KEY user_status (user_id,status)",
+
 			'ws_audit_log'         => '
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   actor_id BIGINT UNSIGNED NULL,

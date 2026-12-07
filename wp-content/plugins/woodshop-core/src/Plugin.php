@@ -73,6 +73,10 @@ final class Plugin {
 		// Owner 1405/09/10: order messages to the owner's Telegram bot while SMS has no credit.
 		Notifications\Telegram::register();
 
+		// Wallet with 3% cashback on cash payments, and the lucky wheel for installment orders (owner 1405/09/16).
+		Loyalty\Wallet::register();
+		Loyalty\Wheel::register();
+
 		// First-order-only discount codes (FIRSTWOOD10, owner 1405/09/11).
 		add_filter( 'woocommerce_coupon_is_valid', array( self::class, 'first_order_coupon' ), 10, 2 );
 
