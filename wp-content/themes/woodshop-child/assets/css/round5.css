@@ -1660,3 +1660,14 @@ html .ws-wheel__prize { display: flex; flex-wrap: wrap; align-items: center; gap
 html .ws-wheel__prize span { margin-inline-start: auto; font-size: 0.82rem; color: var(--mw-muted); }
 html .ws-wheel__prize code { padding: 2px 8px; border-radius: 4px; background: var(--mw-fill, #f2ede6); letter-spacing: 0.06em; }
 html .ws-wheel__prize--none { opacity: 0.6; }
+
+/* Order totals (functions.php): WooCommerce's rows instead of Flatsome Plus's block. */
+html .mw-ty-totals ~ .ty-total, html .ty-total { display: none !important; }
+html .mw-ty-totals { width: 100%; margin: 12px 0 24px; border: 0; }
+html .mw-ty-totals th, html .mw-ty-totals td { padding: 10px 0; border-bottom: 1px solid var(--mw-line); background: none !important; font-size: 0.92rem; }
+html .mw-ty-totals th { font-weight: 500; color: var(--mw-muted); text-align: start; }
+html .mw-ty-totals td { text-align: end; color: var(--mw-ink); }
+html .mw-ty-totals__order_total th, html .mw-ty-totals__order_total td { border-bottom: 0; font-size: 1.05rem; font-weight: 800; color: var(--mw-ink); }
+html .mw-ty-totals__discount td { color: #2f5a43; }
+/* Account › order: the panel's own totals rows (no discount or fee rows) give way to the full table above. */
+html body:has(.mw-ty-totals) .shoppingcard_table tbody tr:not(:has(img)) { display: none; }

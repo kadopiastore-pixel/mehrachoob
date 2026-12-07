@@ -372,3 +372,28 @@ add_action(
 	},
 	1000
 );
+
+/*
+ * Order totals on «سفارش دریافت شد» and «مشاهده‌ی سفارش» (owner 1405/09/16).
+ * Flatsome Plus's order-details template prints the order total as «مجموع
+ * کالاها» and leaves out coupons and fees (packaging, wallet). Its block is
+ * hidden (round5.css) and WooCommerce's own totals take its place: subtotal,
+ * discount, shipping, fees, payment method and total.
+ */
+add_action(
+	'woocommerce_order_details_after_order_table',
+	static function ( $order ) {
+		if ( ! defined( 'PTEXT_DOMAIN' ) || ! $order instanceof WC_Order ) {
+			return;
+		}
+		echo '<table class="shop_table mw-ty-totals"><tbody>';
+		foreach ( $order->get_order_item_totals() as $key => $row ) {
+			printf( '<tr class="mw-ty-totals__%1$s"><th>%2$s</th><td>%3$s</td></tr>', esc_attr( (string) $key ), wp_kses_post( (string) $row['label'] ), wp_kses_post( (string) $row['value'] ) );
+		}
+		if ( $order->get_customer_note() ) {
+			printf( '<tr class="mw-ty-totals__note"><th>%1$s</th><td>%2$s</td></tr>', esc_html__( 'توضیح سفارش:', 'woodshop-child' ), wp_kses( nl2br( wc_wptexturize_order_note( $order->get_customer_note() ) ), array( 'br' => array() ) ) );
+		}
+		echo '</tbody></table>';
+	},
+	20
+);
