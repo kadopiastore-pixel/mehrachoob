@@ -39,6 +39,17 @@ final class RobotsRules {
 	}
 
 	/**
+	 * Pages with no search value: internal search results, cart, checkout and
+	 * the customer account. They are noindex (they stay followable).
+	 *
+	 * @param bool $search   Search results page.
+	 * @param bool $utility  Cart, checkout or account page.
+	 */
+	public static function utility_noindex( bool $search, bool $utility ): bool {
+		return $search || $utility;
+	}
+
+	/**
 	 * Should a product listing be noindex?
 	 *
 	 * @param bool                 $is_category       Product category archive.

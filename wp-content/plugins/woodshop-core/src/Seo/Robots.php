@@ -33,7 +33,18 @@ final class Robots {
 	 * @return array<string, bool|string>
 	 */
 	public static function robots( array $robots ): array {
-		if ( Head::seo_plugin_active() || ! function_exists( 'is_product_taxonomy' ) ) {
+		if ( Head::seo_plugin_active() ) {
+			return $robots;
+		}
+		// Search results, cart, checkout and account: no value in Google (noindex,follow).
+		$utility = function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() );
+		if ( RobotsRules::utility_noindex( is_search(), $utility ) ) {
+			unset( $robots['index'] );
+			$robots['noindex'] = true;
+			$robots['follow']  = true;
+			return $robots;
+		}
+		if ( ! function_exists( 'is_product_taxonomy' ) ) {
 			return $robots;
 		}
 		if ( ! is_shop() && ! is_product_taxonomy() ) {

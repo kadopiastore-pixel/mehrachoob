@@ -91,6 +91,9 @@ final class Head {
 		if ( is_front_page() ) {
 			return HomeSeo::description( (string) get_option( 'ws_seo_home_description', '' ) );
 		}
+		if ( function_exists( 'is_shop' ) && is_shop() ) {
+			return HomeSeo::SHOP_DESCRIPTION;
+		}
 
 		$text = '';
 		if ( is_singular( 'product' ) && function_exists( 'wc_get_product' ) ) {
@@ -154,7 +157,19 @@ final class Head {
 
 		$image = self::image();
 
+		// Canonical for the shop and product archives (WordPress prints it only on single posts and front page).
+		$canonical = '';
+		if ( function_exists( 'is_shop' ) && is_shop() && function_exists( 'wc_get_page_id' ) ) {
+			$canonical = (string) get_permalink( wc_get_page_id( 'shop' ) );
+		} elseif ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() ) {
+			$link      = get_term_link( get_queried_object() );
+			$canonical = is_wp_error( $link ) ? '' : (string) $link;
+		}
+
 		$out = "\n";
+		if ( '' !== $canonical ) {
+			$out .= sprintf( '<link rel="canonical" href="%s">' . "\n", esc_url( $canonical ) );
+		}
 		if ( '' !== $description ) {
 			$out .= sprintf( '<meta name="description" content="%s">' . "\n", esc_attr( $description ) );
 			$out .= sprintf( '<meta property="og:description" content="%s">' . "\n", esc_attr( $description ) );

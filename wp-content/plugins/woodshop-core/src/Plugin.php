@@ -52,6 +52,9 @@ final class Plugin {
 		// AC-1.9, FR-1.6: noindex for empty categories and filtered listings.
 		Seo\Robots::register();
 
+		// FR-1.11: Google Tag Manager container (async, non-blocking).
+		Integrations\Gtm::register();
+
 		// FR-1.6: height-range and in-stock listing filters (PLP filter bar).
 		Catalog\ListingFilters::register();
 
@@ -66,6 +69,8 @@ final class Plugin {
 		Orders\ShippingTracking::register();
 		// FR-1.8: guest order tracking page (/track/, [ws_order_track]).
 		Orders\TrackPage::register();
+		// Branded invoice / proforma for customers, replacing the Flatsome Plus page (owner 1405/09/12).
+		Orders\Invoice::register();
 
 		// AC-1.4, FR-3.11 (P1 subset): customer order SMS through the Melipayamak panel.
 		Notifications\OrderSms::register();

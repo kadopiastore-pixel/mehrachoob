@@ -23,6 +23,9 @@ final class HomeSeo {
 
 	public const MAX_DESCRIPTION = 160;
 
+	/** Meta description for the shop (all products) page. */
+	public const SHOP_DESCRIPTION = 'همه‌ی محصولات مهرآچوب: آینه‌ی قدی و دیواری، ظروف پذیرایی، دکوراسیون و جعبه‌های چوبی. خرید تکی و عمده، با ارسال به سراسر ایران.';
+
 	/**
 	 * Alt text for the storefront placeholder images (meta _mw_placeholder).
 	 * Hero and band images are background art behind a heading: empty alt.
